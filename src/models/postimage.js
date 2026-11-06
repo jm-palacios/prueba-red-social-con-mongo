@@ -5,6 +5,10 @@ const postimageSchema = new mongoose.Schema(
     url: {
       type: String, required: true
     },    
+    post: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Post'
+    }
   }, 
 );
 

@@ -7,7 +7,15 @@ const commentSchema = new mongoose.Schema(
     },
     dateComment: {
       type: Date, required: true, default: Date.now
-    },    
+    },   
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
+    post: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Post'
+    } 
   },  
 );
 

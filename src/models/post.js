@@ -8,6 +8,14 @@ const postSchema = new mongoose.Schema(
         datePost: {
             type: Date, require: true, default: Date.now
         },
+        user: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User'
+        },
+        tags: [{
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Tag'
+        }]
     },
 );
 
