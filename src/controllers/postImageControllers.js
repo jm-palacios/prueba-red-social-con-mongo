@@ -1,36 +1,34 @@
-const { PostImage, Post } = require('../models');
+const { PostImage } = require('../models');
 
 const getPostImages = async (req, res) => {
     try {
-        const images = await PostImage.findAll({
-            attributes: ['id', 'url', 'postId'],
-            include: [
-                {
-                    model: Post,
-                    as: 'post',
-                    attributes: ['description', 'datePost']
-                }
-            ]
-        });
-
+        const images = await PostImage.find().select(
+            '_id url');
         res.status(200).json(images);
     } catch (error) {
         res.status(500).json({ message: 'Error al obtener las imágenes de los posteos' });
     }
 };
 
-const getPost = (req, res) => {
-    res.status(200).json(req.postImage);
+const getPostImagen = async (req, res) => {
+    try {
+        const postImage = await PostImage.findById(req.params.id).select(
+            '_id url '
+        )
+        if (!image) {
+            return res.status(404).json({ message: 'Imagen de posteo no encontrada' })
+        }
+        res.status(200).json(postImage)
+    } catch (error) {
+        res.status(500).json({ error: "Error al obtener la imagen de posteo" });
+    }
 };
 
 const createPostImage = async (req, res) => {
     try {
-        const newPostImage = await PostImage.create(req.body);
-
-        res.status(201).json({
-            message: 'Imagen creada con éxito',
-            postImage: newPostImage
-        });
+        const newPostImage = new PostImage(req.body);
+        await newPostImage.save()
+        res.status(201).json({ message: 'Imagen de posteo creada con éxito', postImage });
     } catch (error) {
         res.status(500).json({ message: 'Error al crear la imagen del posteo' });
     }
@@ -38,12 +36,15 @@ const createPostImage = async (req, res) => {
 
 const updatePostImage = async (req, res) => {
     try {
-        await req.postImage.update(req.body);
-
-        res.status(200).json({
-            message: 'Imagen modificada con éxito',
-            postImage: req.postImage
-        });
+        const postImage = await PostImage.findByIdAndUpdate(
+            res.params.id,
+            { $set: req.body },
+            { new: true, runValidators: true }
+        );
+        if(!postImage){
+             return res.status(404).json({ message: 'Imagen de posteo no encontrado' })
+        }
+        res.status(200).json({message: 'Imagen modificada con éxito', postImage});
     } catch (error) {
         res.status(500).json({ message: 'Error al actualizar la imagen' });
     }
@@ -51,17 +52,20 @@ const updatePostImage = async (req, res) => {
 
 const deletePostImage = async (req, res) => {
     try {
-        await req.postImage.destroy();
-
-        res.status(200).json({ message: 'Imagen eliminada con éxito' });
+        const {id} = req.params
+        const postImage = await PostImage.findByIdAndDelete(id)
+        if(!postImage){
+            return res.status(404).json({ message: 'Imagen de post no encontrada' })
+        }
+        res.status(200).json({ message: 'Imagen de post eliminada con éxito' });
     } catch (error) {
-        res.status(500).json({ message: 'Error al eliminar la imagen' });
+        res.status(500).json({ message: 'Error al eliminar la imagen de post' });
     }
 };
 
 module.exports = {
     getPostImages,
-    getPost,
+    getPostImagen,
     createPostImage,
     updatePostImage,
     deletePostImage

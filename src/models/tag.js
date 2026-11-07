@@ -11,10 +11,10 @@ const tagSchema = new mongoose.Schema(
   }
 );
 
-tagSchema.virtual('post', {
+tagSchema.virtual('posts', {
   ref: 'Post',
   localField: '_id',
-  foreignField: 'tag'
+  foreignField: 'tags'
 })
 
 tagSchema.set('JSON', { virtuals: true })

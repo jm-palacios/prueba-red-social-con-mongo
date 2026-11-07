@@ -1,22 +1,9 @@
-const { Comment, Post, User } = require('../models');
+const { Comment  } = require('../models');
  
 const getComments = async (req, res) => {
   try {
-    const comments = await Comment.findAll({
-      attributes: ['id', 'text', 'dateComment', 'postId', 'userId'], 
-      include: [
-        {
-          model: Post,
-          as: 'post',
-          attributes: ['description', 'datePost'] 
-        },
-        {
-          model: User,
-          as: 'user',
-          attributes: ['nickName', 'name'] 
-        }
-      ]
-    });
+    const comments = await Comment.find().select(
+      '_id text dateComment');
     
     res.status(200).json(comments);
   } catch (error) {
@@ -24,18 +11,25 @@ const getComments = async (req, res) => {
   }
 };
  
-const getComment = (req, res) => {
-  res.status(200).json(req.comment);
+const getComment = async (req, res) => {
+  try {
+      const comment = await Comment.findById(req.params.id).select(
+        '_id text dateComment '
+      )
+      if (!comment) {
+        return res.status(404).json({ message: 'Comentario no encontrado' })
+      }
+      res.status(200).json(comment)
+    } catch (error) {
+      res.status(500).json({ error: "Error al obtener el comentario" });
+    }
 };
  
 const createComment = async (req, res) => {
   try {
-    const newComment = await Comment.create(req.body);
-    
-    res.status(201).json({
-      message: 'Comentario creado con éxito',
-      comment: newComment
-    });
+    const newComment = new Comment(req.body)
+    await newComment.save()
+    res.status(201).json({message: 'Comentario creado con éxito', newComment});
   } catch (error) {
     res.status(500).json({ message: 'Error al crear el comentario' });
   }
@@ -43,12 +37,15 @@ const createComment = async (req, res) => {
  
 const updateComment = async (req, res) => {
   try {
-    await req.comment.update(req.body);
-
-    res.status(200).json({
-      message: 'Comentario modificado con éxito',
-      comment: req.comment
-    });
+    const comment = await Comment.findByIdAndUpdate(
+      req.params.id,
+      { $set: req.body },
+      { new: true, runValidators: true }
+    );
+    if (!comment) {
+      return res.status(404).json({ message: 'Comentario no encontrado' })
+    }
+    res.status(200).json({message: 'Comentario modificado con éxito', comment});
   } catch (error) {
     res.status(500).json({ message: 'Error al actualizar el comentario' });
   }
@@ -56,8 +53,11 @@ const updateComment = async (req, res) => {
 
 const deleteComment = async (req, res) => {
   try {
-    await req.comment.destroy();
-    
+    const {id} = req.params
+    const comment = await Comment.findByIdAndDelete(id)
+    if (!comment) {
+      return res.status(404).json({ message: 'Comentario no encontrado' })
+    }
     res.status(200).json({ message: 'Comentario eliminado con éxito' });
   } catch (error) {
     res.status(500).json({ message: 'Error al eliminar el comentario' });

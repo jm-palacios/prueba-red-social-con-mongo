@@ -7,29 +7,25 @@ const {
   updateTag,
   deleteTag
 } = require('../controllers/tagControllers');
-const validateId = require('../middlewares/validateId');
-const checkTagExists = require('../middlewares/checkTagExists');
-const validateTag = require('../middlewares/validateTag');
+const validateId = require('../middlerwares/validateId');
+const validateTag = require('../middlerwares/validateTag');
 
 router.get('/', getTags)
-router.get('/:id', 
-  validateId, 
-  checkTagExists, 
+router.get('/:id',
+  validateId,
   getTag
 )
-router.post('/', 
-  validateTag, 
+router.post('/',
+  validateTag,
   createTag
 )
-router.put('/:id', 
-  validateId, 
-  checkTagExists, 
-  validateTag, 
+router.put('/:id',
+  validateId,
+  validateTag,
   updateTag
 )
-router.delete('/:id', 
-  validateId, 
-  checkTagExists, 
+router.delete('/:id',
+  validateId,
   deleteTag
 )
 

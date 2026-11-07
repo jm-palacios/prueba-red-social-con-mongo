@@ -9,38 +9,32 @@ const {
   addTagsToPost,
   removeTagFromPost
 } = require('../controllers/postControllers');
-const validatePost = require('../middlewares/validatePost');
-const validateAddTags = require('../middlewares/validateAddTags');
-const validateId = require('../middlewares/validateId');
-const checkPostExists = require('../middlewares/checkPostExists');
-const checkUserExists = require('../middlewares/checkUserExists')
+const validatePost = require('../middlerwares/validatePost');
+const validateId = require('../middlerwares/validateId');
+
 
 router.get('/', getPosts);
-router.get('/:id', 
-  validateId, 
-  checkPostExists, 
+router.get('/:id',
+  validateId,
   getPost
 );
-router.post('/', 
-  validatePost, 
-  checkUserExists,
+router.post('/',
+  validatePost,
   createPost
 );
-router.put('/:id', 
-  validateId, 
-  checkPostExists, 
-  validatePost, 
+router.put('/:id',
+  validateId,
+  validatePost,
   updatePost
 );
-router.delete('/:id', 
-  validateId, 
-  checkPostExists, 
+router.delete('/:id',
+  validateId,
   deletePost
 );
 
 //Endpoints para la relación N:M con Tags ---
 
-router.post('/:id/tags', 
+/*router.post('/:id/tags', 
   validateId, 
   checkPostExists, 
   validateAddTags, 
@@ -50,6 +44,6 @@ router.delete('/:id/tags/:tagId',
   validateId, 
   checkPostExists, 
   removeTagFromPost
-);
+);*/
 
 module.exports = router;

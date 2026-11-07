@@ -1,12 +1,15 @@
-const followUpSchema = new Schema({
+const mongoose = require('mongoose');
+
+
+const followUpSchema = new mongoose.Schema({
     follower: {
-        type: Schema.Types.ObjectId,
-        ref: 'Usuario',
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
         required: true
     },
     followed: {
-        type: Schema.Types.ObjectId,
-        ref: 'Usuario',
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
         required: true
     },
     dateFolloUp: {
@@ -16,6 +19,6 @@ const followUpSchema = new Schema({
 });
 
 // Índice único compuesto para evitar que se sigan dos veces
-seguimientoSchema.index({ follower: 1, followed: 1 }, { unique: true });
+followUpSchema.index({ follower: 1, followed: 1 }, { unique: true });
 
-const Seguimiento = mongoose.model('FollowUp', followUpSchema);
+module.exports = mongoose.model('FollowUp', followUpSchema);

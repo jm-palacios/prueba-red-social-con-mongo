@@ -7,29 +7,25 @@ const {
   updateComment,
   deleteComment
 } = require('../controllers/commentControllers');
-const validateId = require('../middlewares/validateId');
-const checkCommentExists = require('../middlewares/checkCommentExists');
-const validateComment = require('../middlewares/validateComment');
+const validateId = require('../middlerwares/validateId');
+const validateComment = require('../middlerwares/validateComment');
 
 router.get('/', getComments);
-router.get('/:id', 
-  validateId, 
-  checkCommentExists, 
+router.get('/:id',
+  validateId,
   getComment
 );
-router.post('/', 
-  validateComment, 
+router.post('/',
+  validateComment,
   createComment
 );
-router.put('/:id', 
-  validateId, 
-  checkCommentExists, 
-  validateComment, 
+router.put('/:id',
+  validateId,
+  validateComment,
   updateComment
 );
-router.delete('/:id', 
-  validateId, 
-  checkCommentExists, 
+router.delete('/:id',
+  validateId,
   deleteComment
 );
 

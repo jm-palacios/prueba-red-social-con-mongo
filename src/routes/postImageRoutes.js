@@ -1,37 +1,32 @@
 const express = require('express');
-const router = express.Router(); 
+const router = express.Router();
 const {
   getPostImages,
-  getPost,
+  getPostImagen,
   createPostImage,
   updatePostImage,
   deletePostImage
-} = require('../controllers/postImageControllers'); 
-const validateId = require('../middlewares/validateId');
-const checkPostImageExists = require('../middlewares/checkPostImageExists');
-const validatePostImage = require('../middlewares/validatePostImage');
-const checkPostExists = require('../middlewares/checkPostExists')
+} = require('../controllers/postImageControllers');
+const validateId = require('../middlerwares/validateId');
+const validatePostImage = require('../middlerwares/validatePostImage');
 
-router.get('/', getPostImages); 
-router.get('/:id', 
-  validateId, 
-  checkPostImageExists, 
-  getPost
-); 
-router.post('/', 
-  validatePostImage, 
-  checkPostExists,
+
+router.get('/', getPostImages);
+router.get('/:id',
+  validateId,
+  getPostImagen
+);
+router.post('/',
+  validatePostImage,
   createPostImage
-); 
-router.put('/:id', 
-  validateId, 
-  checkPostImageExists, 
-  validatePostImage, 
+);
+router.put('/:id',
+  validateId,
+  validatePostImage,
   updatePostImage
-); 
-router.delete('/:id', 
-  validateId, 
-  checkPostImageExists, 
+);
+router.delete('/:id',
+  validateId,
   deletePostImage
 );
 

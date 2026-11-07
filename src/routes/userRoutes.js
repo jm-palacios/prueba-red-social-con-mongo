@@ -11,18 +11,14 @@ const {
     followUser, 
     unfollowUser
     } = require("../controllers/userControllers");
-const validateUser = require('../middlewares/validateUser')
-const validateId = require('../middlewares/validateId')
-const checkUserExists = require('../middlewares/checkUserExists');
-const checkFollowUsersExists = require('../middlewares/checkFollowUsersExists');
-const validateFollow = require('../middlewares/validateFollow');
-const checkFollowRelationExists = require ('../middlewares/checkFollowRelationExists');
+const validateUser = require('../middlerwares/validateUser')
+const validateId = require('../middlerwares/validateId')
+const validateFollow = require('../middlerwares/validateFollow')
 
 
 router.get("/", getUsers);
 router.get("/:id",
-    validateId,
-    checkUserExists,
+    validateId,    
     getUser
 );
 router.post("/",
@@ -30,14 +26,12 @@ router.post("/",
     createUser
 );
 router.put("/:id",
-    validateId,    
-    checkUserExists,
+    validateId,        
     validateUser,
     updateUser
 );
 router.delete("/:id",
-    validateId,
-    checkUserExists,
+    validateId,    
     deleteUser
 );
 
@@ -45,31 +39,25 @@ router.delete("/:id",
 
 router.get(
     '/:id/followers',
-    validateId,
-    checkUserExists,
+    validateId,    
     getFollowers
 );
 
 router.get(
     '/:id/followeds',
-    validateId,
-    checkUserExists,
+    validateId,    
     getFolloweds
 );
 
 router.post(
     '/:followerId/follow/:followedId',
-    validateFollow,
-    checkFollowUsersExists,
-    checkFollowRelationExists(false),
+    validateFollow,    
     followUser
 );
 
 router.delete(
     '/:followerId/unfollow/:followedId',
-    validateFollow,
-    checkFollowUsersExists,
-    checkFollowRelationExists(true),
+    validateFollow,    
     unfollowUser
 );
 
