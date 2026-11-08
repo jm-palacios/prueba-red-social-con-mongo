@@ -1,0 +1,271 @@
+### Variables del entorno
+@baseUrl=http://localhost:3000
+
+###############################################################################
+# 1. USERS
+###############################################################################
+
+### GET - Obtener todos los usuarios (Éxito)
+GET {{baseUrl}}/users
+
+### GET - Obtener usuario por ID (Éxito)
+GET {{baseUrl}}/users/6aef35eba9a4590bdd2a2bfd
+
+### GET - Obtener usuario por ID (Error 404 - No existe)
+GET {{baseUrl}}/users/9b9d9a9a3d4e5b8d3a8c5f8d
+
+### GET - Obtener usuario por ID (Error 400 - ID inválido)
+GET {{baseUrl}}/users/abc
+
+### POST - Crear usuario (Éxito)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "Sofia Fernandez",
+  "nickName": "SofFer",
+  "password": "123456"
+   
+}
+
+### POST - Crear usuario (Error 400 - Faltan campos requeridos en Joi)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "Juan"
+}
+
+### PUT - Actualizar usuario por ID (Éxito)
+PUT {{baseUrl}}/users/6aef35aaa9a4590bdd2a2bfc
+Content-Type: application/json
+
+{
+  //"name": "Juan Pérez Actualizado",
+  "nickName": "JosLop",
+  "password": "123456"
+}
+
+### DELETE - Eliminar usuario por ID (Éxito)
+DELETE {{baseUrl}}/users/6aef35aaa9a4590bdd2a2bfc
+
+### DELETE - Eliminar usuario por ID (Error 404 - User no encontrado)
+DELETE {{baseUrl}}/users/6aef35aaa9a4590bdd2a2bfb
+
+### DELETE - Eliminar usuario por ID (Error 400 - ID inconrrecto)
+DELETE {{baseUrl}}/users/1
+
+# --- Endpoints de Relación N:M con FollowerFollowed ---
+
+### GET - Obtener seguidores de usuario (Éxito)
+GET {{baseUrl}}/users/1/followers
+
+### GET - Obtener seguidos de usuario(Éxito)
+GET {{baseUrl}}/users/1/followeds
+
+### GET - Obtener seguidores de usuario (Error 404 - No existe)
+GET {{baseUrl}}/users/999/followers
+
+### GET - Obtener seguidos de usuario (Error 400 - ID inválido)
+GET {{baseUrl}}/users/A/followeds 
+
+### POST - Seguir usuario (Éxito)
+POST {{baseUrl}}/users/1/follow/2
+
+### POST - Seguir usuario (Error 404 - Usuario seguidor no encontrado)
+POST {{baseUrl}}/users/999/follow/2
+
+### POST - Seguir usuario (Error 404 - Usuario a seguir no encontrado)
+POST {{baseUrl}}/users/1/follow/999
+
+### POST - Seguir usuario (Mismo Usuario) (Error 400 - Un usuario no puede seguirse a si mismo)
+POST {{baseUrl}}/users/1/follow/1
+
+### DELETE - Dejar de seguir usuario (Éxito)
+DELETE {{baseUrl}}/users/1/unfollow/2
+
+### DELETE - Dejar de seguir usuario (Error 404 - No se sigue a ese usuario)
+DELETE {{baseUrl}}/users/2/unfollow/1
+
+### DELETE - Dejar de seguir usuario (Error 404 - Usuario a dejar de seguir no existe)
+DELETE {{baseUrl}}/users/1/unfollow/999
+
+###############################################################################
+# 2. POSTS
+###############################################################################
+
+### GET - Obtener todos los posts (Éxito)
+GET {{baseUrl}}/posts
+
+### GET - Obtener post por ID (Éxito)
+GET {{baseUrl}}/posts/6aef465a55e810f39f49f7b3
+
+### GET - Obtener post por ID (Error 404)
+GET {{baseUrl}}/posts/9999
+
+### POST - Crear post (Éxito)
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "description": "Mi tercer posteo en Anti-Social Net",
+  "user": "6aef3643a9a4590bdd2a2bff"
+}
+
+### PUT - Actualizar post por ID (Éxito)
+PUT {{baseUrl}}/posts/6aef466c55e810f39f49f7b4
+Content-Type: application/json
+
+{
+  "description": "Posteo editado",   
+  "user": "6aef3643a9a4590bdd2a2bff"
+}
+
+### DELETE - Eliminar post por ID (Éxito)
+DELETE {{baseUrl}}/posts/6aef466c55e810f39f49f7b4
+
+# --- Endpoints de Relación N:M con Tags ---
+
+### POST - Asociar etiquetas a un post (Éxito)
+POST {{baseUrl}}/posts/2/tags
+Content-Type: application/json
+
+{
+  "tagIds": [1, 3]
+}
+
+### POST - Asociar etiquetas a un post (Error 400 - tagIds no es array o está vacío)
+POST {{baseUrl}}/posts/2/tags
+Content-Type: application/json
+
+{
+  "tagIds": []
+}
+
+### DELETE - Desasociar una etiqueta específica de un post (Éxito)
+DELETE {{baseUrl}}/posts/2/tags/3
+
+### POST - Crear post (Error 404 - Usuario inexistente)
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "description": "Posteo con usuario no existente",
+  "userId": 9999
+}
+
+### POST - Crear imagen (Error 404 - Post inexistente)
+POST {{baseUrl}}/post-images
+Content-Type: application/json
+
+{
+  "url": "https://example.com/imagen.jpg",
+  "postId": 9999
+}
+
+### POST - Crear comentario (Error 404 - Post o User inexistente)
+POST {{baseUrl}}/comments
+Content-Type: application/json
+
+{
+  "text": "Comentario huérfano",
+  "postId": 9999,
+  "userId": 1
+}
+
+
+###############################################################################
+# 3. POST IMAGES
+###############################################################################
+
+### GET - Obtener todas las imágenes de posts (Éxito)
+GET {{baseUrl}}/post-images
+
+### GET - Obtener imagen por ID (Éxito)
+GET {{baseUrl}}/post-images/6aef49293b5f3080cee3d944
+
+### POST - Crear imagen de post (Éxito)
+POST {{baseUrl}}/post-images
+Content-Type: application/json
+
+{
+  "url": "https://example.com/imagen.jpg",
+  "post": "6aef465a55e810f39f49f7b3"
+}
+
+### PUT - Actualizar imagen por ID (Éxito)
+PUT {{baseUrl}}/post-images/1
+Content-Type: application/json
+
+{
+  "url": "https://example.com/imagen_editada.jpg",
+  "postId": 2
+}
+
+### DELETE - Eliminar imagen por ID (Éxito)
+DELETE {{baseUrl}}/post-images/1
+
+
+###############################################################################
+# 4. TAGS
+###############################################################################
+
+### GET - Obtener todas las etiquetas (Éxito)
+GET {{baseUrl}}/tags
+
+### GET - Obtener etiqueta por ID (Éxito)
+GET {{baseUrl}}/tags/6aef4edc029b01fa6dfc0839
+
+### POST - Crear etiqueta (Éxito)
+POST {{baseUrl}}/tags
+Content-Type: application/json
+
+{
+  "nameTag": "Dotenv"
+}
+
+### PUT - Actualizar etiqueta por ID (Éxito)
+PUT {{baseUrl}}/tags/6aef4f33029b01fa6dfc083b
+Content-Type: application/json
+
+{
+  "nameTag": "Sequelize"
+}
+
+### DELETE - Eliminar etiqueta por ID (Éxito)
+DELETE {{baseUrl}}/tags/6aef50bb0d7f4d36368eef54
+
+
+###############################################################################
+# 5. COMMENTS
+###############################################################################
+
+### GET - Obtener todos los comentarios (Éxito)
+GET {{baseUrl}}/comments
+
+### GET - Obtener comentario por ID (Éxito)
+GET {{baseUrl}}/comments/6aef51a1ef7dfa1b860ef059
+
+### POST - Crear comentario (Éxito)
+POST {{baseUrl}}/comments
+Content-Type: application/json
+
+{
+  "text": "¡Gran posteo!",  
+  "post": "6aef465a55e810f39f49f7b3",
+  "user": "6aef3643a9a4590bdd2a2bff"
+}
+
+### PUT - Actualizar comentario por ID (Éxito)
+PUT {{baseUrl}}/comments/6aef521cef7dfa1b860ef05c
+Content-Type: application/json
+
+{
+  "text": "Comentario modificado",  
+  "post": "6aef465a55e810f39f49f7b3",
+  "user": "6aef3643a9a4590bdd2a2bff"
+}
+
+### DELETE - Eliminar comentario por ID (Éxito)
+DELETE {{baseUrl}}/comments/6aef51fdef7dfa1b860ef05b
+

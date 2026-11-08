@@ -6,7 +6,7 @@ const postSchema = new mongoose.Schema(
             type: String, required: true, trim: true
         },
         datePost: {
-            type: Date, required: true, default: Date.now
+            type: Date, default: Date.now
         },
         user: {
             type: mongoose.Schema.Types.ObjectId,

@@ -30,7 +30,7 @@ const createUser = async (req, res) => {
     await newUser.save()
     res.status(201).json({ message: 'Usuario creado con exito!!!', newUser });
   } catch (error) {
-    res.status(500).json({ message: 'Error al crear usuario' });
+    res.status(500).json({ message: 'Error al crear usuario', error: error.message });
   }
 };
 

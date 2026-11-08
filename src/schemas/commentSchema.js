@@ -8,8 +8,18 @@ fechaLimiteComentario.setMonth(fechaLimiteComentario.getMonth() - maxMonthsOld);
 const commentSchema = Joi.object({
   text: Joi.string().max(150).required(),
   dateComment: Joi.date().default(() => new Date()),
-  userId: Joi.number().integer().positive().required(),
-  postId: Joi.number().integer().positive().required()
+  user: Joi.string().hex().length(24).required().messages({
+    'string.base': 'El ID debe ser un texto',
+    'string.hex': 'El ID debe ser un formato hexadecimal válido',
+    'string.length': 'El ID debe tener exactamente 24 caracteres',
+    'any.required': 'El ID es obligatorio'
+  }),
+  post: Joi.string().hex().length(24).required().messages({
+    'string.base': 'El ID debe ser un texto',
+    'string.hex': 'El ID debe ser un formato hexadecimal válido',
+    'string.length': 'El ID debe tener exactamente 24 caracteres',
+    'any.required': 'El ID es obligatorio'
+  })
 });
 
 module.exports = commentSchema;

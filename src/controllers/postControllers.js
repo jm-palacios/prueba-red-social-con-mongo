@@ -1,9 +1,11 @@
-const { Post } = require("../models");
+const { Post, Comment } = require("../models");
+const { getCommentLimitDate } = require('../utils/dateHelper')
 
 const getPosts = async (req, res) => {
     try {
         const posts = await Post.find().select(
-            '_id description datePost')
+            '_id description datePost').populate(
+                'user', 'nickName -_id')
         res.status(200).json(posts);
     } catch (error) {
         res.status(500).json({ message: 'Error al obtener los posteos' });
@@ -13,13 +15,18 @@ const getPosts = async (req, res) => {
 
 const getPost = async (req, res) => {
     try {
-        const post = await Post.findById(req.params.id).select(
+        const { id } = req.params
+        const post = await Post.findById(id).select(
             '_id description datePost '
-        )
+        ).populate('user', 'nickName -_id')
         if (!post) {
             return res.status(404).json({ message: 'Posteo no encontrado' })
         }
-        res.status(200).json(post)
+        const comments = await Comment.find({
+            post: id,
+            dateComment: { $gte: getCommentLimitDate() }
+        }).select('_id text user dateComment').populate('user', 'nickName _id')
+        res.status(200).json({post, comments})
     } catch (error) {
         res.status(500).json({ error: "Error al obtener el posteo" });;
     }
@@ -69,17 +76,17 @@ const deletePost = async (req, res) => {
 
 const addTagsToPost = async (req, res) => {
     try {
-        const {postId} = req.params
-        const {tagIds} = req.body
+        const { postId } = req.params
+        const { tagIds } = req.body
         const updatePost = await Post.findByIdAndUpdate(
             postId,
-            { $addToSet : {tags:{$each: tagIds}}},
-            {new: true}
+            { $addToSet: { tags: { $each: tagIds } } },
+            { new: true }
         ).populate('tags', 'name')
-        if(!updatePost){
-            return res.status(404).json({message: 'Publicación no encontrada'})
+        if (!updatePost) {
+            return res.status(404).json({ message: 'Publicación no encontrada' })
         }
-        return res.status(200).json({message:'Etiquetas agregadas con exito al posteo', post: updatePost})
+        return res.status(200).json({ message: 'Etiquetas agregadas con exito al posteo', post: updatePost })
     } catch (error) {
         return res.status(500).json({ message: 'Error al agregar etiquetas al posteo' });
     }
@@ -90,13 +97,13 @@ const removeTagFromPost = async (req, res) => {
         const { postId, tagId } = req.params;
         const updatePost = await Post.findByIdAndDelete(
             postId,
-            {$pull: {tags: tagId}},
-            {new: true}
+            { $pull: { tags: tagId } },
+            { new: true }
         );
         if (!updatedPost) {
-      return res.status(404).json({ message: 'Publicación no encontrada' });
-    }
-       return  res.status(200).json({message: 'Etiqueta removida del post con éxito', post: updatePost});
+            return res.status(404).json({ message: 'Publicación no encontrada' });
+        }
+        return res.status(200).json({ message: 'Etiqueta removida del post con éxito', post: updatePost });
     } catch (error) {
         return res.status(500).json({ message: 'Error al remover la etiqueta del post' });
     }

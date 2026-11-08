@@ -14,7 +14,7 @@ app.use(express.json())
 
 app.use('/users', routerUser)
 app.use('/posts', routerPost)
-app.use('/postimages', routerPostImage)
+app.use('/post-images', routerPostImage)
 app.use('/tags', routerTag)
 app.use('/comments', routerComment)
 

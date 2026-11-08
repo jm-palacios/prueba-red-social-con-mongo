@@ -3,8 +3,8 @@ const { Tag } = require('../models');
 const getTags = async (req, res) => {
   try {
     const tags = await Tag.find().select(
-      '_id name ')
-    res.status(200).json(tgs);
+      '_id nameTag ')
+    res.status(200).json(tags);
   } catch (error) {
     res.status(500).json({ message: 'Error al obtener las etiquetas' });
   }
@@ -13,7 +13,7 @@ const getTags = async (req, res) => {
 const getTag = async (req, res) => {
   try {
     const tag = await Tag.findById(req.params.id).select(
-      '_id name '
+      '_id nameTag '
     )
     if (!tag) {
       return res.status(404).json({ message: 'Etiqueta no encontrado' })
@@ -27,7 +27,7 @@ const getTag = async (req, res) => {
 const createTag = async (req, res) => {
   try {
     const newTag = new Tag(req.body);
-    await newTag
+    await newTag.save()
     res.status(201).json({ message: 'Etiqueta creada con éxito', tag: newTag });
   } catch (error) {
     res.status(500).json({ message: 'Error al crear la etiqueta' });
@@ -36,7 +36,7 @@ const createTag = async (req, res) => {
 
 const updateTag = async (req, res) => {
   try {
-    const tag = await req.tag.findByIdAndUpdate(
+    const tag = await Tag.findByIdAndUpdate(
       req.params.id,
       { $set: req.body },
       { new: true, runValidators: true }
