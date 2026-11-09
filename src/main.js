@@ -1,9 +1,11 @@
 const express = require('express')
 const mongoose = require('mongoose')
-const app = express()
 require('dotenv').config()
-const PORT = process.env.PORT
+
+const app = express()
+const PORT = process.env.PORT || 3000
 const MONGODB_URI = process.env.MONGODB_URI
+
 const routerUser= require('./routes/userRoutes')
 const routerPost=require('./routes/postRoutes')
 const routerPostImage = require('./routes/postImageRoutes')
@@ -19,12 +21,18 @@ app.use('/tags', routerTag)
 app.use('/comments', routerComment)
 
 // --- INICIALIZACIÓN DEL SERVIDOR Y BASE DE DATOS ---
-app.listen(PORT, async () => {
+const startServer = async ()=>{
   try {
     await mongoose.connect(MONGODB_URI);
     console.log("Conexión establecida con MongoDB");
-    console.log(`API corriendo en http://localhost:${PORT}`);
+
+    app.listen(PORT, async () =>{
+      console.log(`API corriendo en http://localhost:${PORT}`);
+    })
   } catch (error) {
     console.error("Error al conectarse con MongoDB", error.message);
+    process.exit(1) //Finaliza el proceso si la BD falla
   }
-});
+}
+
+startServer()

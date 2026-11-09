@@ -9,10 +9,12 @@ const {
 } = require('../controllers/tagControllers');
 const validateId = require('../middlerwares/validateId');
 const validateTag = require('../middlerwares/validateTag');
+const { checkTagExists } = require('../middlerwares/checkExists')
 
 router.get('/', getTags)
 router.get('/:id',
   validateId,
+  checkTagExists,
   getTag
 )
 router.post('/',
@@ -22,10 +24,12 @@ router.post('/',
 router.put('/:id',
   validateId,
   validateTag,
+  checkTagExists,
   updateTag
 )
 router.delete('/:id',
   validateId,
+  checkTagExists,
   deleteTag
 )
 

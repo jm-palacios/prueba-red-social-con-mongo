@@ -7,7 +7,9 @@ const tagSchema = new mongoose.Schema(
     },
   },
   {
-    id: false
+    id: false,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true }
   }
 );
 
@@ -15,9 +17,6 @@ tagSchema.virtual('posts', {
   ref: 'Post',
   localField: '_id',
   foreignField: 'tags'
-})
-
-tagSchema.set('JSON', { virtuals: true })
-tagSchema.set('toObject', { virtuals: true })
+});
 
 module.exports = mongoose.model('Tag', tagSchema);

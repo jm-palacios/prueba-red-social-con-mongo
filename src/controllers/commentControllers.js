@@ -1,6 +1,7 @@
 const { Comment } = require('../models');
-const { getCommentLimitDate } = require('../utils/dateHelper')
+const { getCommentLimitDate } = require('../utils/dateHelper');
 
+// 1. Obtener todos los comentarios con filtro de fecha (GET /)
 const getComments = async (req, res) => {
   try {
     const comments = await Comment.find({
@@ -9,59 +10,53 @@ const getComments = async (req, res) => {
 
     res.status(200).json(comments);
   } catch (error) {
-    res.status(500).json({ message: 'Error al obtener los comentarios' });
+    res.status(500).json({ message: 'Error al obtener los comentarios', error: error.message });
   }
 };
 
+// 2. Obtener un comentario por ID (GET /:id)
 const getComment = async (req, res) => {
   try {
-    const comment = await Comment.findById(req.params.id).select(
-      '_id text dateComment ').populate('user', 'nickName -_id')
-    if (!comment) {
-      return res.status(404).json({ message: 'Comentario no encontrado' })
-    }
-    res.status(200).json(comment)
+    // req.comment viene cargado desde checkCommentExists
+    await req.comment.populate('user', 'nickName -_id');
+    res.status(200).json(req.comment);
   } catch (error) {
-    res.status(500).json({ error: "Error al obtener el comentario" });
+    res.status(500).json({ error: "Error al obtener el comentario", details: error.message });
   }
 };
 
+// 3. Crear un comentario (POST /)
 const createComment = async (req, res) => {
   try {
-    const newComment = new Comment(req.body)
-    await newComment.save()
+    const newComment = new Comment(req.body);
+    await newComment.save();
     res.status(201).json({ message: 'Comentario creado con éxito', newComment });
   } catch (error) {
-    res.status(500).json({ message: 'Error al crear el comentario' });
+    res.status(500).json({ message: 'Error al crear el comentario', error: error.message });
   }
 };
 
+// 4. Actualizar un comentario (PUT /:id)
 const updateComment = async (req, res) => {
   try {
-    const comment = await Comment.findByIdAndUpdate(
-      req.params.id,
-      { $set: req.body },
-      { new: true, runValidators: true }
-    );
-    if (!comment) {
-      return res.status(404).json({ message: 'Comentario no encontrado' })
-    }
-    res.status(200).json({ message: 'Comentario modificado con éxito', comment });
+    // Copiamos req.body sobre la instancia req.comment
+    Object.assign(req.comment, req.body);
+    await req.comment.save();
+
+    res.status(200).json({ message: 'Comentario modificado con éxito', comment: req.comment });
   } catch (error) {
-    res.status(500).json({ message: 'Error al actualizar el comentario' });
+    res.status(500).json({ message: 'Error al actualizar el comentario', error: error.message });
   }
 };
 
+// 5. Eliminar un comentario (DELETE /:id)
 const deleteComment = async (req, res) => {
   try {
-    const { id } = req.params
-    const comment = await Comment.findByIdAndDelete(id)
-    if (!comment) {
-      return res.status(404).json({ message: 'Comentario no encontrado' })
-    }
+    // Borramos la instancia precargada en req.comment
+    await req.comment.deleteOne();
     res.status(200).json({ message: 'Comentario eliminado con éxito' });
   } catch (error) {
-    res.status(500).json({ message: 'Error al eliminar el comentario' });
+    res.status(500).json({ message: 'Error al eliminar el comentario', error: error.message });
   }
 };
 

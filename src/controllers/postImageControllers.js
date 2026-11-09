@@ -1,65 +1,80 @@
 const { PostImage } = require('../models');
 
+// 1. Obtener todas las imágenes (GET /)
 const getPostImages = async (req, res) => {
     try {
-        const images = await PostImage.find().select(
-            '_id url');
+        const images = await PostImage.find().select('_id url post');
         res.status(200).json(images);
     } catch (error) {
-        res.status(500).json({ message: 'Error al obtener las imágenes de los posteos' });
+        res.status(500).json({ 
+            message: 'Error al obtener las imágenes de los posteos', 
+            error: error.message 
+        });
     }
 };
 
+// 2. Obtener una imagen por ID (GET /:id)
 const getPostImagen = async (req, res) => {
     try {
-        const postImage = await PostImage.findById(req.params.id).select(
-            '_id url '
-        )
-        if (!postImage) {
-            return res.status(404).json({ message: 'Imagen de posteo no encontrada' })
-        }
-        res.status(200).json(postImage)
+        // req.postImage viene cargado y verificado desde el middleware checkPostImageExists
+        res.status(200).json(req.postImage);
     } catch (error) {
-        res.status(500).json({ error: "Error al obtener la imagen de posteo" });
+        res.status(500).json({ 
+            error: "Error al obtener la imagen de posteo", 
+            details: error.message 
+        });
     }
 };
 
+// 3. Crear una nueva imagen de post (POST /)
 const createPostImage = async (req, res) => {
     try {
         const newPostImage = new PostImage(req.body);
-        await newPostImage.save()
-        res.status(201).json({ message: 'Imagen de posteo creada con éxito', newPostImage });
+        await newPostImage.save();
+        
+        res.status(201).json({ 
+            message: 'Imagen de posteo creada con éxito', 
+            newPostImage 
+        });
     } catch (error) {
-        res.status(500).json({ message: 'Error al crear la imagen del posteo', error: error.message });
+        res.status(500).json({ 
+            message: 'Error al crear la imagen del posteo', 
+            error: error.message 
+        });
     }
 };
 
+// 4. Actualizar una imagen (PUT /:id)
 const updatePostImage = async (req, res) => {
     try {
-        const postImage = await PostImage.findByIdAndUpdate(
-            res.params.id,
-            { $set: req.body },
-            { new: true, runValidators: true }
-        );
-        if(!postImage){
-             return res.status(404).json({ message: 'Imagen de posteo no encontrado' })
-        }
-        res.status(200).json({message: 'Imagen modificada con éxito', postImage});
+        // Copiamos las propiedades recibidas en req.body sobre la instancia req.postImage
+        Object.assign(req.postImage, req.body);
+        await req.postImage.save();
+
+        res.status(200).json({ 
+            message: 'Imagen modificada con éxito', 
+            postImage: req.postImage 
+        });
     } catch (error) {
-        res.status(500).json({ message: 'Error al actualizar la imagen' });
+        res.status(500).json({ 
+            message: 'Error al actualizar la imagen', 
+            error: error.message 
+        });
     }
 };
 
+// 5. Eliminar una imagen (DELETE /:id)
 const deletePostImage = async (req, res) => {
     try {
-        const {id} = req.params
-        const postImage = await PostImage.findByIdAndDelete(id)
-        if(!postImage){
-            return res.status(404).json({ message: 'Imagen de post no encontrada' })
-        }
+        // Borramos directamente el documento que rescató el middleware
+        await req.postImage.deleteOne();
+        
         res.status(200).json({ message: 'Imagen de post eliminada con éxito' });
     } catch (error) {
-        res.status(500).json({ message: 'Error al eliminar la imagen de post' });
+        res.status(500).json({ 
+            message: 'Error al eliminar la imagen de post', 
+            error: error.message 
+        });
     }
 };
 
