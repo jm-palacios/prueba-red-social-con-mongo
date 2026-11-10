@@ -1,0 +1,723 @@
+### Variables del entorno
+@baseUrl = http://localhost:3000
+
+###############################################################################
+# 1. USERS
+###############################################################################
+
+# =============================================================================
+# A. CREACIÓN DE USUARIOS (POST)
+# =============================================================================
+
+### POST - Crear usuario (Error 400 - Faltan campos requeridos en Joi)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "Juan"
+}
+
+### POST - Crear usuario (Error 400 - Formato invalido o campo vacio)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "",
+  "nickName": "nick",
+  "password":"123"
+}
+
+#--- Pruebas de creacion : Exitos
+
+### POST - Crear usuario (Éxito - Principal para recibir posts)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "Laura Garcia",
+  "nickName": "LauGar",
+  "password": "pass9874"
+   
+}
+
+### POST - Crear usuario (Éxito - Para relaciones / seguimiento)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "Jose Lopez",
+  "nickName": "JosLop3",
+  "password": "jl87452"
+   
+}
+
+### POST - Crear usuario (Éxito - Desechable para Delete al final del bloque)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "Mario Gonzalez",
+  "nickName": "MarioGon",
+  "password": "mgon852"
+   
+}
+
+#--- Pruebas de unicidad (Error de Negocio)
+
+### POST - Crear ususario (Error 400/409 - NickName duplicado)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "Jose Martinez",
+  "nickName": "JosLop3",
+  "password": "mar9852"
+}
+
+# =============================================================================
+# B. LECTURAS GENERALES Y POR ID (GET)
+# =============================================================================
+
+### GET - Obtener todos los usuarios (Éxito)
+GET {{baseUrl}}/users
+
+### GET - Obtener usuario por ID (Éxito)
+GET {{baseUrl}}/users/6af246e62f871f736e890bb2
+
+### GET - Obtener usuario por ID (Error 404 - No existe)
+GET {{baseUrl}}/users/6af247142f871f736e890bb3
+
+### GET - Obtener usuario por ID (Error 400 - ID inválido)
+GET {{baseUrl}}/users/abc
+
+# =============================================================================
+# C. ACTUALIZACIÓN DE USUARIOS (PUT)
+# =============================================================================
+
+### PUT - Actualizar usuario (Error 400 - ID inválido)
+PUT {{baseUrl}}/users/9999
+Content-Type: application/json
+
+{
+  "name": "Juan Pérez",
+  "nickName": "juanp"
+}
+
+### PUT - Actualizar usuario (Error 400 - Faltan campos en Joi / Body inválido)
+PUT {{baseUrl}}/users/6af247102f871f736e890bb3
+Content-Type: application/json
+
+{
+  "name": ""
+}
+
+### PUT-Actualizar ususraio (Error 404 - No existe)
+PUT {{baseUrl}}/users/6af247102f871f736e890bb8
+
+{
+  "name": "Andrea Sanchez",
+  "nickName": "AndSanch"
+}
+
+### PUT - Actualizar usuario por ID (Éxito)
+PUT {{baseUrl}}/users/6af247102f871f736e890bb3
+Content-Type: application/json
+
+{
+  "name": "Juan Lopez Actualizado",
+  "nickName": "JosLop3_Actualizado",
+  "password": "jl87452_Act"
+   
+}
+
+# =============================================================================
+# D. RELACIONES DE SEGUIMIENTO (Follow / Unfollow / Followers / Followeds)
+# =============================================================================
+
+### POST - Seguir usuario (Error 400 - Un usuario no puede seguirse a sí mismo)
+POST {{baseUrl}}/users/6af246e62f871f736e890bb2/follow/6af246e62f871f736e890bb2
+
+### POST - Seguir usuario (Error 404 - Seguidor no existe)
+POST {{baseUrl}}/users/6af247102f871f736e890bb5/follow/6af247102f871f736e890bb3
+
+### POST - Seguir usuario (Error 404 - Usuario a seguir no existe)
+POST {{baseUrl}}/users/6af246e62f871f736e890bb2/follow/6af247102f871f736e890bb8
+
+### POST - Seguir usuario (Éxito 201 - User 1 sigue a User 2)
+POST {{baseUrl}}/users/6af246e62f871f736e890bb2/follow/6af247102f871f736e890bb3
+
+### POST - Seguir usuario (Error 409 - Ya lo sigue)
+POST {{baseUrl}}/users/6af246e62f871f736e890bb2/follow/6af247102f871f736e890bb3
+
+### GET - Obtener seguidores de usuario (Éxito 200)
+GET {{baseUrl}}/users/6af247102f871f736e890bb3/followers
+
+### GET - Obtener seguidos por usuario (Éxito 200)
+GET {{baseUrl}}/users/6af246e62f871f736e890bb2/followeds
+
+### GET - Obtener seguidores (Error 400 - ID inválido)
+GET {{baseUrl}}/users/abc/followers
+
+### GET - Obtener seguidores (Error 404 - Usuario no existe)
+GET {{baseUrl}}/users/6af247102f871f736e890bb5/followers
+
+### DELETE - Dejar de seguir usuario (Error 404 - No existe la relación)
+DELETE {{baseUrl}}/users/6af247102f871f736e890bb3/unfollow/6af246e62f871f736e890bb2
+
+### DELETE - Dejar de seguir usuario (Éxito 200 - User 1 deja de seguir a User 2)
+DELETE {{baseUrl}}/users/6af246e62f871f736e890bb2/unfollow/6af247102f871f736e890bb3
+
+# =============================================================================
+# E. ELIMINACIÓN DE USUARIOS (DELETE)
+# =============================================================================
+
+### DELETE - Eliminar usuario (Error 400 - ID inválido)
+DELETE {{baseUrl}}/users/abc
+
+### DELETE - Eliminar usuario (Error 404 - No existe)
+DELETE {{baseUrl}}/users/6af247142f871f736e890bb7
+
+### DELETE - Eliminar usuario por ID (Éxito)
+DELETE {{baseUrl}}/users/6af247142f871f736e890bb4
+
+###############################################################################
+# 2. TAGS
+###############################################################################
+
+# =============================================================================
+# A. CREACIÓN DE ETIQUETAS (POST)
+# =============================================================================
+
+### POST - Crear etiqueta (Error 400 - Falta el campo nameTag en Joi)
+POST {{baseUrl}}/tags
+Content-Type: application/json
+
+{}
+
+### POST - Crear etiqueta (Error 400 - nameTag vacío o tipos inválidos)
+POST {{baseUrl}}/tags
+Content-Type: application/json
+
+{
+  "nameTag": ""
+}
+
+### POST - Crear etiqueta 1 (Éxito 201 - PERMANENTE para Posts)
+POST {{baseUrl}}/tags
+Content-Type: application/json
+
+{
+  "nameTag": "NodeJS"
+}
+
+### POST - Crear etiqueta 2 (Éxito 201 - PERMANENTE para Posts)
+POST {{baseUrl}}/tags
+Content-Type: application/json
+
+{
+  "nameTag": "Express"
+}
+
+### POST - Crear etiqueta 3 (Éxito 201 - DESECHABLE para probar DELETE)
+POST {{baseUrl}}/tags
+Content-Type: application/json
+
+{
+  "nameTag": "Tag Para Borrar"
+}
+
+
+# =============================================================================
+# B. LECTURAS GENERALES Y POR ID (GET)
+# =============================================================================
+
+### GET - Obtener todas las etiquetas (Éxito 200)
+GET {{baseUrl}}/tags
+
+### GET - Obtener etiqueta por ID (Éxito 200)
+GET {{baseUrl}}/tags/6af24cd392d394b425285613
+
+### GET - Obtener etiqueta por ID (Error 400 - ID inválido)
+GET {{baseUrl}}/tags/abc
+
+### GET - Obtener etiqueta por ID (Error 404 - No existe)
+GET {{baseUrl}}/tags/6af24cd392d394b42528561a
+
+
+# =============================================================================
+# C. ACTUALIZACIÓN DE ETIQUETAS (PUT)
+# =============================================================================
+
+### PUT - Actualizar etiqueta (Error 400 - ID inválido)
+PUT {{baseUrl}}/tags/abc
+Content-Type: application/json
+
+{
+  "nameTag": "ExpressJS"
+}
+
+### PUT - Actualizar etiqueta (Error 400 - Body con campo vacío)
+PUT {{baseUrl}}/tags/6af24ce192d394b425285614
+Content-Type: application/json
+
+{
+  "nameTag": ""
+}
+
+### PUT - Actualizar etiqueta (Error 404 - No existe)
+PUT {{baseUrl}}/tags/6af24ce192d394b42528561b
+Content-Type: application/json
+
+{
+  "nameTag": "ReactJS"
+}
+
+### PUT - Actualizar etiqueta 2 (Éxito 200 - Cambia Express por ExpressJS)
+PUT {{baseUrl}}/tags/6af24ce192d394b425285614
+Content-Type: application/json
+
+{
+  "nameTag": "ExpressJS"
+}
+
+
+# =============================================================================
+# D. ELIMINACIÓN DE ETIQUETAS (DELETE)
+# =============================================================================
+
+### DELETE - Eliminar etiqueta (Error 400 - ID inválido)
+DELETE {{baseUrl}}/tags/abc
+
+### DELETE - Eliminar etiqueta (Error 404 - No existe)
+DELETE {{baseUrl}}/tags/6af24ce992d394b42528561c
+
+### DELETE - Eliminar etiqueta 3 (Éxito 200 - Borra la etiqueta desechable)
+DELETE {{baseUrl}}/tags/6af24ce992d394b425285615
+
+
+
+###############################################################################
+# 3. POSTS
+###############################################################################
+
+# =============================================================================
+# A. CREACIÓN DE POSTS (POST)
+# =============================================================================
+
+### POST - Crear post (Error 400 - Falta la descripción obligatoria en Joi)
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "user": "6af246e62f871f736e890bb2"
+}
+
+### POST - Crear post (Error 404 - El userId no existe en la base de datos)
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "description": "Post con usuario inexistente",
+  "user": "6af246e62f871f736e890bb8"
+}
+
+### POST - Crear post 1 (Éxito 201 - PERMANENTE para Comentarios y Tags)
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "description": "Este es el primer posteo de prueba",
+  "user": "6af246e62f871f736e890bb2"
+}
+
+### POST - Crear post 2 (Éxito 201 - DESECHABLE para probar DELETE de post)
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "description": "Posteo que será eliminado",
+  "user": "6af246e62f871f736e890bb2"
+}
+
+
+# =============================================================================
+# B. LECTURAS GENERALES Y POR ID (GET)
+# =============================================================================
+
+### GET - Obtener todos los posts (Éxito 200)
+GET {{baseUrl}}/posts
+
+### GET - Obtener post por ID (Éxito 200)
+GET {{baseUrl}}/posts/6af252042695fe37dfa9f39d
+
+### GET - Obtener post por ID (Error 400 - ID inválido)
+GET {{baseUrl}}/posts/abc
+
+### GET - Obtener post por ID (Error 404 - No existe)
+GET {{baseUrl}}/posts/6af252042695fe37dfa9f394
+
+
+# =============================================================================
+# C. ACTUALIZACIÓN DE POSTS (PUT)
+# =============================================================================
+
+### PUT - Actualizar post (Error 400 - ID inválido)
+PUT {{baseUrl}}/posts/abc
+Content-Type: application/json
+
+{
+  "description": "Intento de actualización"
+}
+
+### PUT - Actualizar post (Error 400 - Body vacío o inválido)
+PUT {{baseUrl}}/posts/6af252042695fe37dfa9f39d
+Content-Type: application/json
+
+{
+  "description": ""
+}
+
+### PUT - Actualizar post (Error 404 - No existe)
+PUT {{baseUrl}}/posts/6af552042695fe37dfa9f395
+Content-Type: application/json
+
+{
+  "description": "Post fantasma",
+  "user": "6af246e62f871f736e890bb2"
+}
+
+### PUT - Actualizar post (Error 400 - Falta userId o description en Joi)
+PUT {{baseUrl}}/posts/6af252042695fe37dfa9f39d
+Content-Type: application/json
+
+{
+  "description": "Intento sin userId",
+  "user": ""
+}
+
+### PUT - Actualizar post 1 (Éxito 200)
+PUT {{baseUrl}}/posts/6af252042695fe37dfa9f39d
+Content-Type: application/json
+
+{
+  "description": "Primer posteo con contenido actualizado",
+  "user": "6af246e62f871f736e890bb2"
+}
+
+
+# =============================================================================
+# D. RELACIÓN MUCHOS A MUCHOS CON TAGS (PostTags)
+# =============================================================================
+
+### POST - Asociar tags a un post (Error 404 - Post no existe)
+POST {{baseUrl}}/posts/6af252042695fe37dfa9f399/tags
+Content-Type: application/json
+
+{
+  "tagIds": ["6af24cd392d394b425285613", "6af24ce192d394b425285614"]
+}
+
+### POST - Asociar tags a un post (Error 404 - Algún tagId de la lista no existe)
+POST {{baseUrl}}/posts/6af252042695fe37dfa9f39d/tags
+Content-Type: application/json
+
+{
+  "tagIds": ["6af24cd392d394b425285619"]
+}
+
+### POST - Asociar tags a un post (Éxito 200/201 - Relaciona Post 1 con Tags 1 y 2)
+POST {{baseUrl}}/posts/6af252042695fe37dfa9f39d/tags
+Content-Type: application/json
+
+{
+  "tagIds": ["6af24cd392d394b425285613", "6af24ce192d394b425285614"]
+}
+
+### DELETE - Desasociar un tag de un post (Error 404 - Relación o tag no existente)
+DELETE {{baseUrl}}/posts/6af252042695fe37dfa9f39d/tags/6af24cd392d394b425285719
+
+### DELETE - Desasociar un tag de un post (Error 400 - IdTag no valido)
+DELETE {{baseUrl}}/posts/6af252042695fe37dfa9f39d/tags/adc
+
+### DELETE - Desasociar un tag de un post (Éxito 200 - Desasocia Tag 2 de Post 1)
+DELETE {{baseUrl}}/posts/6af252042695fe37dfa9f39d/tags/6af24ce192d394b425285614
+
+
+# =============================================================================
+# E. ELIMINACIÓN DE POSTS (DELETE)
+# =============================================================================
+
+### DELETE - Eliminar post (Error 400 - ID inválido)
+DELETE {{baseUrl}}/posts/abc
+
+### DELETE - Eliminar post (Error 404 - No existe)
+DELETE {{baseUrl}}/posts/6af252442695fe37dfa9f49e
+
+### DELETE - Eliminar post 2 (Éxito 200 - Borra únicamente el Post 2 desechable)
+DELETE {{baseUrl}}/posts/6af252442695fe37dfa9f39e
+
+
+###############################################################################
+# 4. COMMENTS
+###############################################################################
+
+# =============================================================================
+# A. CREACIÓN DE COMENTARIOS (POST)
+# =============================================================================
+
+### POST - Crear comentario (Error 400 - Falta el texto en Joi)
+POST {{baseUrl}}/comments
+Content-Type: application/json
+
+{
+  "user": "6af246e62f871f736e890bb2",
+  "post": "6af252042695fe37dfa9f39d"
+}
+
+### POST - Crear comentario (Error 404 - Usuario no existe)
+POST {{baseUrl}}/comments
+Content-Type: application/json
+
+{
+  "text": "Comentario de prueba",
+  "user": "6af246e62f871f736e890bb4",
+  "post": "6af252042695fe37dfa9f39d"
+}
+
+### POST - Crear comentario (Error 404 - Post no existe)
+POST {{baseUrl}}/comments
+Content-Type: application/json
+
+{
+  "text": "Comentario de prueba",
+  "user": "6af246e62f871f736e890bb2",
+  "post": "6af252042695fe37dfa9f31d"
+}
+
+### POST - Crear comentario 1 (Éxito 201 - PERMANENTE)
+POST {{baseUrl}}/comments
+Content-Type: application/json
+
+{
+  "text": "Excelente publicación, muy informativa.",
+  "user": "6af246e62f871f736e890bb2",
+  "post": "6af252042695fe37dfa9f39d"
+}
+
+### POST - Crear comentario 2 (Éxito 201 - DESECHABLE para probar DELETE)
+POST {{baseUrl}}/comments
+Content-Type: application/json
+
+{
+  "text": "Comentario temporal para eliminar",
+  "user": "6af247102f871f736e890bb3",
+  "post": "6af252042695fe37dfa9f39d"
+}
+
+### POST - Crear comentario con fecha fuera de límite (Para probar isVisible: false)
+POST {{baseUrl}}/comments
+Content-Type: application/json
+
+{
+  "text": "Comentario antiguo fuera de límite",
+  "user": "6af246e62f871f736e890bb2",
+  "post": "6af252042695fe37dfa9f39d",
+  "dateComment": "2020-01-01T00:00:00.000Z"
+}
+
+
+# =============================================================================
+# B. LECTURAS GENERALES Y POR ID (GET)
+# =============================================================================
+
+### GET - Obtener todos los comentarios (Éxito 200)
+GET {{baseUrl}}/comments
+
+### GET - Obtener comentario por ID (Éxito 200)
+GET {{baseUrl}}/comments/6af319a23b04456f7001a84e
+
+### GET - Obtener comentario por ID (Error 400 - ID inválido)
+GET {{baseUrl}}/comments/abc
+
+### GET - Obtener comentario por ID (Error 404 - No existe)
+GET {{baseUrl}}/comments/6af319a23b04456f7001a845
+
+
+# =============================================================================
+# C. ACTUALIZACIÓN DE COMENTARIOS (PUT)
+# =============================================================================
+
+### PUT - Actualizar comentario (Error 400 - Body incompleto en Joi)
+PUT {{baseUrl}}/comments/6af319a23b04456f7001a84e
+Content-Type: application/json
+
+{
+  "text": ""
+}
+
+### PUT - Actualizar comentario (Error 404 - No existe)
+PUT {{baseUrl}}/comments/6af319a23b04456f7001a81e
+Content-Type: application/json
+
+{
+  "text": "Texto editado",
+  "user": "6af246e62f871f736e890bb2",
+  "post": "6af252042695fe37dfa9f39d"
+}
+
+### PUT - Actualizar comentario 1 (Éxito 200)
+PUT {{baseUrl}}/comments/6af319a23b04456f7001a84e
+Content-Type: application/json
+
+{
+  "text": "Excelente publicación, edito para agregar más detalles.",
+  "user": "6af246e62f871f736e890bb2",
+  "post": "6af252042695fe37dfa9f39d"
+}
+
+
+# =============================================================================
+# D. ELIMINACIÓN DE COMENTARIOS (DELETE)
+# =============================================================================
+
+### DELETE - Eliminar comentario (Error 400 - ID inválido)
+DELETE {{baseUrl}}/comments/abc
+
+### DELETE - Eliminar comentario (Error 404 - No existe)
+DELETE {{baseUrl}}/comments/6af319a23b04456f7001a89e
+
+### DELETE - Eliminar comentario 2 (Éxito 200 - Borra únicamente el Comentario 2)
+DELETE {{baseUrl}}/comments/6af319af3b04456f7001a84f
+
+
+###############################################################################
+# 5. POST IMAGES
+###############################################################################
+
+# =============================================================================
+# A. CREACIÓN DE IMÁGENES (POST)
+# =============================================================================
+
+### POST - Crear imagen (Error 400 - Falta la URL obligatoria en Joi)
+POST {{baseUrl}}/post-images
+Content-Type: application/json
+
+{
+  "post": "6af252042695fe37dfa9f39d"
+}
+
+### POST - Crear imagen (Error 404 - El postId no existe)
+POST {{baseUrl}}/post-images
+Content-Type: application/json
+
+{
+  "url": "https://ejemplo.com/imagen.jpg",
+  "post": "6af252042695fe37dfa9f31d"
+}
+
+### POST - Crear imagen 1 (Éxito 201 - PERMANENTE para verificar GET /posts/1)
+POST {{baseUrl}}/post-images
+Content-Type: application/json
+
+{
+  "url": "https://ejemplo.com/banner-post-1.jpg",
+  "post": "6af252042695fe37dfa9f39d"
+}
+
+### POST - Crear imagen 2 (Éxito 201 - DESECHABLE para probar DELETE)
+POST {{baseUrl}}/post-images
+Content-Type: application/json
+
+{
+  "url": "https://ejemplo.com/extra-post-1.jpg",
+  "post": "6af252042695fe37dfa9f39d"
+}
+
+
+# =============================================================================
+# B. LECTURAS GENERALES Y POR ID (GET)
+# =============================================================================
+
+### GET - Obtener todas las imágenes (Éxito 200)
+GET {{baseUrl}}/post-images
+
+### GET - Obtener imagen por ID (Éxito 200)
+GET {{baseUrl}}/post-images/6af31f5be5a265f426e742b9
+
+### GET - Obtener imagen por ID (Error 400 - ID inválido)
+GET {{baseUrl}}/post-images/abc
+
+### GET - Obtener imagen por ID (Error 404 - No existe)
+GET {{baseUrl}}/post-images/6af31f5be5a265f426e742b3
+
+
+# =============================================================================
+# C. ELIMINACIÓN DE IMÁGENES (DELETE)
+# =============================================================================
+
+### DELETE - Eliminar imagen (Error 400 - ID inválido)
+DELETE {{baseUrl}}/post-images/abc
+
+### DELETE - Eliminar imagen (Error 404 - No existe)
+DELETE {{baseUrl}}/post-images/6af31f68e5a265f426e748ba
+
+### DELETE - Eliminar imagen 2 (Éxito 200 - Borra únicamente la Imagen 2)
+DELETE {{baseUrl}}/post-images/6af31f68e5a265f426e742ba
+
+##########################################################################
+### PRUEBA DE CASCADA MULTINIVEL
+##########################################################################
+
+### 1. Crear Usuario
+ 
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "nickName": "test_cascade_user",
+  "name": "Juan Perez",
+  "password": "Password123!"
+}
+
+### 2. Crear Post para el usuario creado
+ POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "description": "Posteo de prueba para la cascada multinivel",
+  "user": "6af33aa92856adfe2dd60cd0"
+}
+
+### 3. Crear PostImage para el post 
+POST {{baseUrl}}/post-images
+Content-Type: application/json
+
+{
+  "url": "http://img.com/test-cascade.jpg",
+  "post": "6af33af12856adfe2dd60cd1"
+}
+
+### 4. Crear Comment para el post 
+POST {{baseUrl}}/comments
+Content-Type: application/json
+
+{
+  "text": "Comentario de prueba para la cascada",
+  "user": "6af33aa92856adfe2dd60cd0",
+  "post": "6af33af12856adfe2dd60cd1"
+}
+
+### 5. Verificar existencia previa al borrado
+GET {{baseUrl}}/users/6af33aa92856adfe2dd60cd0
+
+### 6. ELIMINAR USUARIO (Dispara el borrado en cascada multinivel)
+DELETE {{baseUrl}}/users/6af33aa92856adfe2dd60cd0
+
+### 7. Comprobar 404 en Post (debe haberse borrado por la cascada de User)
+GET {{baseUrl}}/posts/6af33af12856adfe2dd60cd1
+
+### 8. Comprobar 404 en PostImage (debe haberse borrado por la cascada de Post)
+GET {{baseUrl}}/post-images/6af33b302856adfe2dd60cd2
+
+### 9. Comprobar 404 en Comment (debe haberse borrado por la cascada de Post)
+GET {{baseUrl}}/comments/6af33b502856adfe2dd60cd3
