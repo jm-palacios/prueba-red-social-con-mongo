@@ -56,7 +56,8 @@ const updateComment = async (req, res) => {
 // 5. Eliminar un comentario (DELETE /:id)
 const deleteComment = async (req, res) => {
   try {
-    // Borramos la instancia precargada en req.comment
+    // Borramos el post precargado por checkPostExists.
+    // Al ejecutar deleteOne(), Mongoose dispara automáticamente el hook 'pre' borrando Comment y Postimage.
     await req.comment.deleteOne();
     res.status(200).json({ message: 'Comentario eliminado con éxito' });
   } catch (error) {

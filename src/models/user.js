@@ -51,4 +51,17 @@ userSchema.virtual('followers', {
   foreignField: 'followed'
 });
 
+// En models/User.js
+
+userSchema.pre('deleteOne', { document: true, query: false }, async function () {
+  // 1. Buscamos todos los posts de este usuario
+  const userPosts = await mongoose.model('Post').find({ user: this._id });
+
+  // 2. Ejecutamos deleteOne() en cada post para que se dispare 
+  //    la cascada que ya armaste en Post (borrando sus comentarios e imágenes)
+  for (const post of userPosts) {
+    await post.deleteOne();
+  }
+});
+
 module.exports = mongoose.model('User', userSchema);

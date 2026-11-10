@@ -663,3 +663,61 @@ DELETE {{baseUrl}}/post-images/6af31f68e5a265f426e748ba
 
 ### DELETE - Eliminar imagen 2 (Éxito 200 - Borra únicamente la Imagen 2)
 DELETE {{baseUrl}}/post-images/6af31f68e5a265f426e742ba
+
+##########################################################################
+### PRUEBA DE CASCADA MULTINIVEL
+##########################################################################
+
+### 1. Crear Usuario
+ 
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "nickName": "test_cascade_user",
+  "name": "Juan Perez",
+  "password": "Password123!"
+}
+
+### 2. Crear Post para el usuario creado
+ POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "description": "Posteo de prueba para la cascada multinivel",
+  "user": "6af33aa92856adfe2dd60cd0"
+}
+
+### 3. Crear PostImage para el post 
+POST {{baseUrl}}/post-images
+Content-Type: application/json
+
+{
+  "url": "http://img.com/test-cascade.jpg",
+  "post": "6af33af12856adfe2dd60cd1"
+}
+
+### 4. Crear Comment para el post 
+POST {{baseUrl}}/comments
+Content-Type: application/json
+
+{
+  "text": "Comentario de prueba para la cascada",
+  "user": "6af33aa92856adfe2dd60cd0",
+  "post": "6af33af12856adfe2dd60cd1"
+}
+
+### 5. Verificar existencia previa al borrado
+GET {{baseUrl}}/users/6af33aa92856adfe2dd60cd0
+
+### 6. ELIMINAR USUARIO (Dispara el borrado en cascada multinivel)
+DELETE {{baseUrl}}/users/6af33aa92856adfe2dd60cd0
+
+### 7. Comprobar 404 en Post (debe haberse borrado por la cascada de User)
+GET {{baseUrl}}/posts/6af33af12856adfe2dd60cd1
+
+### 8. Comprobar 404 en PostImage (debe haberse borrado por la cascada de Post)
+GET {{baseUrl}}/post-images/6af33b302856adfe2dd60cd2
+
+### 9. Comprobar 404 en Comment (debe haberse borrado por la cascada de Post)
+GET {{baseUrl}}/comments/6af33b502856adfe2dd60cd3
