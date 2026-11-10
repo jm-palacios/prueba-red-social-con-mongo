@@ -1,4 +1,4 @@
-const { Comment } = require("../models");
+const { Comment, Post } = require("../models");
 const { getCommentLimitDate } = require('../utils/dateHelper');
 
 // 1. Obtener todos los posts (GET /)

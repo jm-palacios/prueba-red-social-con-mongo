@@ -3,7 +3,8 @@ const { PostImage } = require('../models');
 // 1. Obtener todas las imágenes (GET /)
 const getPostImages = async (req, res) => {
     try {
-        const images = await PostImage.find().select('_id url post');
+        const images = await PostImage.find().select('_id url post')
+        .populate('post', 'description -_id');
         res.status(200).json(images);
     } catch (error) {
         res.status(500).json({ 
@@ -16,7 +17,8 @@ const getPostImages = async (req, res) => {
 // 2. Obtener una imagen por ID (GET /:id)
 const getPostImagen = async (req, res) => {
     try {
-        // req.postImage viene cargado y verificado desde el middleware checkPostImageExists
+        // req.comment viene cargado desde checkPostImageExists
+        await req.postImage.populate({path: 'post', select:'description -_id'})
         res.status(200).json(req.postImage);
     } catch (error) {
         res.status(500).json({ 

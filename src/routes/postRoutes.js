@@ -12,31 +12,36 @@ const {
 const validatePost = require('../middlerwares/validatePost');
 const validateId = require('../middlerwares/validateId');
 const validateAddTags = require('../middlerwares/validateAddTags')
-const {checkPostExists,  checkTagsExist} = require('../middlerwares/checkExists')
+const {
+  checkPostExists,
+  checkTagsExist,
+  checkUserExists,
+  checkPostTagRelationExists } = require('../middlerwares/checkExists')
 
 
-router.get('/', getPosts); 
+router.get('/', getPosts);
 router.get('/:id',
   validateId,
   checkPostExists,
   getPost
 );
- 
+
 router.post('/',
   validatePost,
+  checkUserExists,
   createPost
 );
- 
+
 router.put('/:id',
   validateId,
-  validatePost,       
-  checkPostExists,    
+  validatePost,
+  checkPostExists,
   updatePost
 );
- 
+
 router.delete('/:id',
   validateId,
-  checkPostExists,
+  checkPostExists,  
   deletePost
 );
 
@@ -44,15 +49,16 @@ router.delete('/:id',
 
 router.post('/:id/tags',
   validateId,
-  validateAddTags,    
-  checkPostExists,    
-  checkTagsExist,     
+  validateAddTags,
+  checkPostExists,
+  checkTagsExist,
   addTagsToPost
 );
- 
+
 router.delete('/:id/tags/:tagId',
-  validateId,         
+  validateId,
   checkPostExists,
+  checkPostTagRelationExists,
   removeTagFromPost
 );
 

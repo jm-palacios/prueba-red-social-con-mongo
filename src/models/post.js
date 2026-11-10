@@ -19,20 +19,21 @@ const postSchema = new mongoose.Schema(
     },
     {
         toJSON: { virtuals: true },
-        toObject: { virtuals: true }
+        toObject: { virtuals: true },
+        id: false
     }
 );
 
 postSchema.virtual('images', {
-  ref: 'Postimage',
-  localField: '_id',
-  foreignField: 'post'
+    ref: 'Postimage',
+    localField: '_id',
+    foreignField: 'post'
 });
 
 postSchema.virtual('comments', {
-  ref: 'Comment',
-  localField: '_id',
-  foreignField: 'post'
+    ref: 'Comment',
+    localField: '_id',
+    foreignField: 'post'
 });
 
 module.exports = mongoose.model('Post', postSchema);

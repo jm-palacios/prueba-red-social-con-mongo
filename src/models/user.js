@@ -20,7 +20,8 @@ const userSchema = new mongoose.Schema(
         return ret;
       }
     },
-    toObject: { virtuals: true }
+    toObject: { virtuals: true },
+    id: false,
   }
 );
 

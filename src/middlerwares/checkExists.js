@@ -1,16 +1,15 @@
-const User = require('../models/user');
-const Post = require('../models/post');
-const PostImage = require('../models/postImage');
-const Tag = require('../models/tag');
-const Comment = require('../models/comment');
-const FollowUp = require('../models/followUp')
+const { User, Post, PostImage, Tag, Comment, FollowUp } = require('../models');
 
 // 1. Verificar Usuario
 const checkUserExists = async (req, res, next) => {
   try {
     const userId = req.params.id || req.body.user;
-    if (!userId) return next();
-
+    if (!userId) {
+      return res.status(400).json({
+        message: 'Datos inválidos',
+        error: 'El ID del post es obligatorio'
+      });
+    }
     const user = await User.findById(userId);
     if (!user) {
       return res.status(404).json({ message: 'El usuario especificado no existe' });
@@ -25,8 +24,13 @@ const checkUserExists = async (req, res, next) => {
 // 2. Verificar Publicación (Post)
 const checkPostExists = async (req, res, next) => {
   try {
-    const postId = req.params.postId || req.params.id || req.body.post;
-    if (!postId) return next();
+    const postId = req.params.id || req.params.postId || req.body.post || req.body.postId;
+    if (!postId) {
+      return res.status(400).json({
+        message: 'Datos inválidos',
+        error: 'El ID del post es obligatorio'
+      });
+    }
 
     const post = await Post.findById(postId);
     if (!post) {
@@ -43,7 +47,12 @@ const checkPostExists = async (req, res, next) => {
 const checkPostImageExists = async (req, res, next) => {
   try {
     const imageId = req.params.imageId || req.params.id;
-    if (!imageId) return next();
+    if (!imageId) {
+      return res.status(400).json({
+        message: 'Datos inválidos',
+        error: 'El ID del post es obligatorio'
+      });
+    }
 
     const image = await PostImage.findById(imageId);
     if (!image) {
@@ -60,7 +69,12 @@ const checkPostImageExists = async (req, res, next) => {
 const checkTagExists = async (req, res, next) => {
   try {
     const tagId = req.params.id || req.body.tag;
-    if (!tagId) return next();
+    if (!tagId) {
+      return res.status(400).json({ 
+        message: 'Datos inválidos', 
+        error: 'El ID del post es obligatorio' 
+      });
+    }
 
     const tag = await Tag.findById(tagId);
     if (!tag) {
@@ -77,7 +91,12 @@ const checkTagExists = async (req, res, next) => {
 const checkCommentExists = async (req, res, next) => {
   try {
     const commentId = req.params.id;
-    if (!commentId) return next();
+    if (!commentId) {
+      return res.status(400).json({ 
+        message: 'Datos inválidos', 
+        error: 'El ID del post es obligatorio' 
+      });
+    }
 
     const comment = await Comment.findById(commentId);
     if (!comment) {
@@ -93,8 +112,13 @@ const checkCommentExists = async (req, res, next) => {
 //6. Verificar que el nickName no este duplicado
 const checkDuplicateNickname = async (req, res, next) => {
   try {
-    const { nickName } = req.body;    
-    if (!nickName) return next();
+    const { nickName } = req.body;
+    if (!nickName) {
+      return res.status(400).json({ 
+        message: 'Datos inválidos', 
+        error: 'El ID del post es obligatorio' 
+      });
+    }
 
     // Buscamos si ya existe algún usuario con ese nickName
     const existingUser = await User.findOne({ nickName });
@@ -104,17 +128,17 @@ const checkDuplicateNickname = async (req, res, next) => {
       const isSelfUpdate = req.params.id && existingUser._id.toString() === req.params.id;
 
       if (!isSelfUpdate) {
-        return res.status(409).json({ 
-          message: 'El nombre de usuario (nickName) ya se encuentra registrado' 
+        return res.status(409).json({
+          message: 'El nombre de usuario (nickName) ya se encuentra registrado'
         });
       }
     }
 
     next();
   } catch (error) {
-    res.status(500).json({ 
-      message: 'Error al verificar la disponibilidad del nickname', 
-      error: error.message 
+    res.status(500).json({
+      message: 'Error al verificar la disponibilidad del nickname',
+      error: error.message
     });
   }
 };
@@ -130,8 +154,8 @@ const checkFollowUsersExists = async (req, res, next) => {
     ]);
 
     if (!follower || !followed) {
-      return res.status(404).json({ 
-        message: 'Uno o ambos usuarios especificados no existen' 
+      return res.status(404).json({
+        message: 'Uno o ambos usuarios especificados no existen'
       });
     }
 
@@ -140,9 +164,9 @@ const checkFollowUsersExists = async (req, res, next) => {
     req.followed = followed;
     next();
   } catch (error) {
-    res.status(500).json({ 
-      message: 'Error al verificar usuarios para el seguimiento', 
-      error: error.message 
+    res.status(500).json({
+      message: 'Error al verificar usuarios para el seguimiento',
+      error: error.message
     });
   }
 };
@@ -159,15 +183,15 @@ const checkFollowRelationExists = (shouldExist = true) => async (req, res, next)
 
     if (shouldExist && !followRelation) {
       // Para DELETE: Se esperaba que existiera para borrarla, pero no existe
-      return res.status(404).json({ 
-        message: 'No existe la relación de seguimiento para eliminar' 
+      return res.status(404).json({
+        message: 'No existe la relación de seguimiento para eliminar'
       });
     }
 
     if (!shouldExist && followRelation) {
       // Para POST: No se esperaba que existiera, pero ya existe
-      return res.status(409).json({ 
-        message: 'Ya sigues a este usuario' 
+      return res.status(409).json({
+        message: 'Ya sigues a este usuario'
       });
     }
 
@@ -175,9 +199,9 @@ const checkFollowRelationExists = (shouldExist = true) => async (req, res, next)
     req.followRelation = followRelation;
     next();
   } catch (error) {
-    res.status(500).json({ 
-      message: 'Error al verificar la relación de seguimiento', 
-      error: error.message 
+    res.status(500).json({
+      message: 'Error al verificar la relación de seguimiento',
+      error: error.message
     });
   }
 };
@@ -193,17 +217,41 @@ const checkTagsExist = async (req, res, next) => {
 
       // Si la cantidad encontrada en la BD no coincide con los IDs enviados:
       if (count !== tagIds.length) {
-        return res.status(404).json({ 
-          message: 'Uno o más tags especificados no existen en la base de datos' 
+        return res.status(404).json({
+          message: 'Uno o más tags especificados no existen en la base de datos'
         });
       }
     }
 
     next();
   } catch (error) {
-    res.status(500).json({ 
-      message: 'Error al verificar la existencia de los tags', 
-      error: error.message 
+    res.status(500).json({
+      message: 'Error al verificar la existencia de los tags',
+      error: error.message
+    });
+  }
+};
+
+//10. Verificamos que las Tags este relacionas con un POST
+const checkPostTagRelationExists = async (req, res, next) => {
+  try {
+    const { tagId } = req.params;
+    const post = req.post; // Inyectado por checkPostExists
+
+    // Verificamos si la etiqueta está presente en el array del post
+    const hasTag = post.tags.some(t => t.toString() === tagId);
+
+    if (!hasTag) {
+      return res.status(404).json({
+        message: 'La relación no existe: la etiqueta no está asociada a este post'
+      });
+    }
+
+    next();
+  } catch (error) {
+    return res.status(500).json({
+      message: 'Error al verificar la relación entre el post y la etiqueta',
+      error: error.message
     });
   }
 };
@@ -217,5 +265,6 @@ module.exports = {
   checkDuplicateNickname,
   checkFollowUsersExists,
   checkFollowRelationExists,
-  checkTagsExist
+  checkTagsExist,
+  checkPostTagRelationExists
 };

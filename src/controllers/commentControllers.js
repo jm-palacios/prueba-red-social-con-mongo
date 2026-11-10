@@ -6,7 +6,8 @@ const getComments = async (req, res) => {
   try {
     const comments = await Comment.find({
       dateComment: { $gte: getCommentLimitDate() }
-    }).select('_id text dateComment').populate('user', 'nickName -_id');
+    }).select('_id text dateComment').populate('user', 'nickName -_id')
+      .populate('post', 'description -_id');
 
     res.status(200).json(comments);
   } catch (error) {
@@ -18,7 +19,10 @@ const getComments = async (req, res) => {
 const getComment = async (req, res) => {
   try {
     // req.comment viene cargado desde checkCommentExists
-    await req.comment.populate('user', 'nickName -_id');
+    await req.comment.populate([
+      { path: 'user', select: 'nickName -_id' },
+      { path: 'post', select: 'description -_id' }
+    ]);
     res.status(200).json(req.comment);
   } catch (error) {
     res.status(500).json({ error: "Error al obtener el comentario", details: error.message });
