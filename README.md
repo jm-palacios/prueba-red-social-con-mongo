@@ -179,6 +179,8 @@ COMMENT_MAX_MONTHS_OLD=3
 REDIS_HOST=localhost
 
 REDIS_PORT=6379
+
+CACHE_TTL_SEGUNDOS=120
 ```
 
 #### Descripción
@@ -189,6 +191,7 @@ REDIS_PORT=6379
 - **COMMENT_MAX_MONTHS_OLD**: cantidad máxima de meses para considerar visible un comentario.
 - **REDIS_HOST**: host o dirección de conexión al servidor de Redis (ej. `localhost`).
 - **REDIS_PORT**: puerto de escucha del servidor de Redis (ej. `6379`).
+- **CACHE_TTL_SEGUNDOS**: indica cuántos segundos permanecerán los datos en caché antes de ser eliminados automáticamente.
 
 ---
 
