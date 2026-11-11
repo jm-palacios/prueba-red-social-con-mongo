@@ -1,5 +1,8 @@
 const express = require('express')
+const swaggerUi = require('swagger-ui-express')
+const YAML = require('yamljs')
 const mongoose = require('mongoose')
+const path = require('path')
 require('dotenv').config()
 
 const app = express()
@@ -12,8 +15,9 @@ const routerPostImage = require('./routes/postImageRoutes')
 const routerTag = require('./routes/tagRoutes')
 const routerComment = require('./routes/commentRoutes')
 
+const swaggerDocument = YAML.load(path.join(__dirname, '../swagger.yaml'))
+
 const redisClient = require("./redis/redis")
-const cacheMiddleware = require("./middlewares/checkRedis")
 
 app.use(express.json())
 
@@ -22,6 +26,7 @@ app.use('/posts', routerPost)
 app.use('/post-images', routerPostImage)
 app.use('/tags', routerTag)
 app.use('/comments', routerComment)
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument))
 
 // --- INICIALIZACIÓN DEL SERVIDOR Y BASE DE DATOS ---
 const startServer = async ()=>{
