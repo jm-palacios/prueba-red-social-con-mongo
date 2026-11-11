@@ -81,3 +81,229 @@ Los bonus **no se ven en clase**. Requieren investigar por su cuenta más allá 
 1. Permitir subir las imágenes de un post al servidor y guardarlas en una carpeta del servidor web, en lugar de recibir solo la URL.
 2. ¿Cómo modelarían que un usuario pueda **seguir** a otros y a su vez ser seguido por muchos (followers)? Implementarlo y comparar la solución con la que usarían en un modelo relacional.
 3. La información de los posts no varía muy seguido. ¿Qué estrategias podrían usar para que no sea consultada constantemente desde la base de datos? Implementar alguna (por ejemplo, una caché con Redis).
+
+## 📊 Diagrama del Modelo Documental
+
+![Modelo documental](./assets/diagramaModeloDocumental.png)
+
+## 📐 Modelado de Datos y Decisiones de Diseño (NoSQL)
+
+En este proyecto con MongoDB y Mongoose reemplazamos las estructuras relacionales por un modelado documental basado en **Documentos Referenciados** y **Arrays de Referencias**. A continuación se justifican las decisiones tomadas según el impacto en consultas, crecimiento y borrado:
+
+### 1. Imágenes de Publicaciones (`PostImage`)
+* **Estrategia:** Colección separada referenciada a `Post` mediante `_id`.
+* **Justificación:**
+  * **Consultas:** Permite consultar o manipular metadatos de imágenes sin necesidad de traer todo el documento del Post.
+  * **Crecimiento:** Mantiene el documento principal del Post limpio y ligero.
+  * **Integridad al borrar:** Al eliminar un `Post`, el pipeline de la aplicación (o middleware) se encarga de realizar la limpieza de las imágenes asociadas en `PostImage`.
+
+### 2. Comentarios (`Comment`)
+* **Estrategia:** Colección separada referenciada a `Post` y `User`.
+* **Justificación:**
+  * **Consultas:** Facilita el filtrado por fecha (ej. comentarios de los últimos $N$ días) mediante el helper `getCommentLimitDate()`.
+  * **Crecimiento:** Un post con alta interacción puede acumular miles de comentarios. Guardarlos en una colección independiente evita exceder el límite de **16 MB por documento** en MongoDB.
+  * **Integridad al borrar:** La eliminación de un Post desencadena un `Comment.deleteMany({ post: postId })` gestionado por la aplicación.
+
+### 3. Relación N:M entre Post y Tag (`tags`)
+* **Estrategia:** Array de `ObjectIds` embebido dentro de la colección `Post` (`tags: [{ type: Schema.Types.ObjectId, ref: 'Tag' }]`).
+* **Justificación:**
+  * **Diseño NoSQL:** Prescindimos de colecciones/tablas intermedias. Un arreglo de referencias en el documento principal es la solución nativa más eficiente.
+  * **Crecimiento:** Un post contiene una cantidad reducida y acotada de etiquetas (habitualmente entre 1 y 10), por lo que el arreglo no degrada el tamaño ni el rendimiento del Post.
+  * **Integridad al borrar:** Borrar un post retira sus asociaciones en memoria. Al borrar una etiqueta global, se remueve su `ObjectId` del array `tags` de los posts que la tengan asignada.
+
+### 4. Integridad Referencial en Cascadas
+Dado que MongoDB no posee restricciones de clave foránea nativas (`ON DELETE CASCADE`), la integridad referencial se garantiza mediante **middlewares de la aplicación (Pipeline Pattern)** antes de ejecutar los controladores:
+* Si se elimina un **Usuario**, se gestiona la baja/limpieza de sus publicaciones, comentarios y registros en `FollowUp`.
+* Si se elimina un **Post**, se eliminan sus comentarios e imágenes asociadas.
+
+# 🛠️ Tecnologías Utilizadas
+* Node.js & Express
+* MongoDB
+* Mongoose: ODM utilizado para modelar y acceder a los documentos almacenados en MongoDB.
+* Joi: Validaciones estrictas de esquemas mediante middlewares.
+* Swagger UI Express: Documentación interactiva basada en swagger.yaml.
+* yamljs: Lectura y carga del archivo swagger.yaml.
+* dotenv: Gestión de variables de entorno para puerto, conexión a MongoDB y configuración de vigencia de comentarios.
+* Docker Desktop (opcional): utilizado para ejecutar instancias locales de MongoDB.
+
+# ⚙️ Configuración e instalación 
+## Requisitos previos
+* Node.js v18.x o superior
+* npm v9.x o superior
+* Git
+* MongoDB (local, Docker o Atlas)
+* Docker Desktop (opcional)
+
+## ⚙️ Pasos para Levantar el Proyecto desde Cero
+
+### 1. Clonar el repositorio
+
+Abrí una terminal y ejecutá:
+
+```bash
+git clone https://gitea.unahur.edu.ar/Estrategia-de-persistencia-C2-2026/trabajo-practico-2-grupo-9
+cd trabajo-practico-2-grupo-9
+```
+
+### 2. Instalar las dependencias del proyecto
+
+Ejecutá el siguiente comando para descargar todos los paquetes necesarios:
+
+```bash
+npm install
+```
+Entre las dependencias principales se encuentran:
+
+- express
+- mongoose
+- joi
+- dotenv
+- swagger-ui-express
+- yamljs
+
+### 3. Configurar Variables de Entorno
+
+Crear un archivo `.env` en la raíz del proyecto.
+
+### Ejemplo
+
+```env
+PORT=3000
+
+MONGODB_URI=mongodb://localhost:27017/anti_social_net
+
+COMMENT_MAX_MONTHS_OLD=3
+```
+
+#### Descripción
+
+
+- **PORT**: puerto donde se ejecutará la API.
+- **MONGODB_URI**: cadena de conexión a MongoDB.
+- **COMMENT_MAX_MONTHS_OLD**: cantidad máxima de meses para considerar visible un comentario.
+
+---
+
+### 4. Configuración de MongoDB
+
+#### Opción A - MongoDB Local
+
+```env
+MONGODB_URI=mongodb://localhost:27017/anti_social_net
+```
+
+#### Opción B - Docker
+
+Levantar MongoDB mediante Docker:
+
+```bash
+docker run -d --name mongo-antisocial -p 27017:27017 mongo
+```
+
+Utilizar luego:
+
+```env
+MONGODB_URI=mongodb://localhost:27017/anti_social_net
+```
+
+#### Opción C - MongoDB Atlas
+
+```env
+MONGODB_URI=mongodb+srv://usuario:password@cluster.mongodb.net/anti_social_net
+```
+
+La aplicación permite cambiar entre cualquiera de estas alternativas modificando únicamente la variable `MONGODB_URI`.
+
+---
+
+## 🔄🐦 Migración desde TP1
+
+Durante la migración se realizaron los siguientes cambios:
+
+- Reemplazo de Sequelize por Mongoose.
+- Reemplazo de SQLite por MongoDB.
+- Sustitución de IDs numéricos por `ObjectId`.
+- Eliminación de tablas intermedias.
+- Uso de referencias entre documentos.
+- Uso de `populate()` para resolver relaciones.
+- Implementación de integridad referencial mediante middlewares.
+
+---
+
+## 🏃 Ejecución del Servidor
+
+Iniciar el proyecto:
+
+```bash
+npm start
+```
+
+o bien:
+
+```bash
+npm run dev
+```
+
+Si la configuración es correcta, el servidor quedará escuchando en:
+
+```text
+http://localhost:3000
+```
+
+---
+
+## 📑 Documentación Interactiva de la API (Swagger)
+
+Una vez iniciado el servidor, la documentación puede consultarse desde:
+
+```text
+http://localhost:3000/api-docs
+```
+
+Toda la especificación técnica se encuentra definida en el archivo:
+
+```text
+swagger.yaml
+```
+
+---
+
+## 🧪 Pruebas con test.http
+
+En la raíz del proyecto se incluye el archivo:
+
+```text
+test.http
+```
+
+### Para ejecutarlo
+
+1. Verificar que MongoDB se encuentre funcionando.
+2. Iniciar el servidor.
+3. Abrir el proyecto en Visual Studio Code.
+4. Instalar la extensión **REST Client**.
+5. Abrir `test.http`.
+6. Ejecutar las peticiones en orden secuencial.
+
+### Orden recomendado
+
+1. Usuarios (`POST /users`)
+2. Posts (`POST /posts`)
+3. Imágenes (`POST /post-images`)
+4. Tags (`POST /tags`)
+5. Comentarios (`POST /comments`)
+6. Seguimientos (`POST /users/:id/follow/:id`)
+7. Consultas (`GET`)
+8. Actualizaciones (`PUT`)
+9. Eliminaciones (`DELETE`)
+
+### La colección incluye
+
+- Casos exitosos.
+- Casos de error.
+- Validaciones Joi.
+- IDs inválidos.
+- Integridad referencial.
+- Eliminaciones en cascada.
+
+---
