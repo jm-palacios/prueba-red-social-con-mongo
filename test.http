@@ -78,7 +78,10 @@ Content-Type: application/json
 # B. LECTURAS GENERALES Y POR ID (GET)
 # =============================================================================
 
-### GET - Obtener todos los usuarios (Éxito)
+### GET - Obtener todos los usuarios (Éxito-Cache Miss)
+GET {{baseUrl}}/users
+
+### GET - Obtener todos los usuarios (Éxito-Cache Hit)
 GET {{baseUrl}}/users
 
 ### GET - Obtener usuario por ID (Éxito)
