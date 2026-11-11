@@ -1,0 +1,595 @@
+openapi: 3.0.0
+info:
+  title: API Trabajo Práctico 2 - Red Social
+  description: Documentación dinámica de la API REST construida con Node.js, Express y MongoDB (Mongoose). Soporta borrado en cascada multinivel, relaciones N:M y validación de schemas.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000
+    description: Servidor de Desarrollo Local
+
+paths:
+  # ===========================================================================
+  # USERS
+  # ===========================================================================
+  /users:
+    get:
+      summary: Obtener todos los usuarios
+      tags:
+        - Users
+      responses:
+        '200':
+          description: Lista de usuarios obtenida exitosamente
+    post:
+      summary: Crear un nuevo usuario
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '201':
+          description: Usuario creado exitosamente
+        '400':
+          description: Datos inválidos o faltan campos requeridos
+        '409':
+          description: El nickName ya se encuentra registrado
+
+  /users/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: ID del usuario (ObjectId de MongoDB)
+        schema:
+          type: string
+    get:
+      summary: Obtener usuario por ID
+      tags:
+        - Users
+      responses:
+        '200':
+          description: Usuario encontrado
+        '400':
+          description: Formato de ID inválido
+        '404':
+          description: Usuario no encontrado
+    put:
+      summary: Actualizar usuario por ID
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '200':
+          description: Usuario actualizado exitosamente
+        '400':
+          description: ID o datos enviados inválidos
+        '404':
+          description: Usuario no encontrado
+    delete:
+      summary: Eliminar usuario por ID (Dispara borrado en cascada multinivel)
+      tags:
+        - Users
+      responses:
+        '200':
+          description: Usuario eliminado exitosamente (sus posts, imágenes y comentarios asociados se borran automáticamente)
+        '400':
+          description: ID inválido
+        '404':
+          description: Usuario no encontrado
+
+  /users/{id}/follow/{followId}:
+    post:
+      summary: Seguir a un usuario
+      tags:
+        - Users / Seguimientos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del usuario seguidor
+          schema:
+            type: string
+        - name: followId
+          in: path
+          required: true
+          description: ID del usuario a seguir
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Usuario seguido con éxito
+        '400':
+          description: Un usuario no puede seguirse a sí mismo o ID inválido
+        '404':
+          description: Usuario seguidor o seguido no encontrado
+        '409':
+          description: Ya sigue a este usuario
+
+  /users/{id}/unfollow/{unfollowId}:
+    delete:
+      summary: Dejar de seguir a un usuario
+      tags:
+        - Users / Seguimientos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del usuario seguidor
+          schema:
+            type: string
+        - name: unfollowId
+          in: path
+          required: true
+          description: ID del usuario a dejar de seguir
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Se dejó de seguir al usuario con éxito
+        '404':
+          description: No existe la relación de seguimiento o usuario no encontrado
+
+  /users/{id}/followers:
+    get:
+      summary: Obtener seguidores de un usuario
+      tags:
+        - Users / Seguimientos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de seguidores
+        '400':
+          description: ID inválido
+        '404':
+          description: Usuario no encontrado
+
+  /users/{id}/followeds:
+    get:
+      summary: Obtener usuarios seguidos por un usuario
+      tags:
+        - Users / Seguimientos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de usuarios seguidos
+        '400':
+          description: ID inválido
+        '404':
+          description: Usuario no encontrado
+
+  # ===========================================================================
+  # TAGS
+  # ===========================================================================
+  /tags:
+    get:
+      summary: Obtener todas las etiquetas
+      tags:
+        - Tags
+      responses:
+        '200':
+          description: Lista de etiquetas
+    post:
+      summary: Crear una nueva etiqueta
+      tags:
+        - Tags
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagInput'
+      responses:
+        '201':
+          description: Etiqueta creada
+        '400':
+          description: Campo nameTag vacío o faltante
+
+  /tags/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Obtener etiqueta por ID
+      tags:
+        - Tags
+      responses:
+        '200':
+          description: Etiqueta encontrada
+        '400':
+          description: ID inválido
+        '404':
+          description: Etiqueta no encontrada
+    put:
+      summary: Actualizar etiqueta por ID
+      tags:
+        - Tags
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagInput'
+      responses:
+        '200':
+          description: Etiqueta actualizada
+        '400':
+          description: Datos o ID inválidos
+        '404':
+          description: Etiqueta no encontrada
+    delete:
+      summary: Eliminar etiqueta por ID
+      tags:
+        - Tags
+      responses:
+        '200':
+          description: Etiqueta eliminada
+        '400':
+          description: ID inválido
+        '404':
+          description: Etiqueta no encontrada
+
+  # ===========================================================================
+  # POSTS
+  # ===========================================================================
+  /posts:
+    get:
+      summary: Obtener todos los posts
+      tags:
+        - Posts
+      responses:
+        '200':
+          description: Lista de publicaciones
+    post:
+      summary: Crear un nuevo post
+      tags:
+        - Posts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+      responses:
+        '201':
+          description: Post creado exitosamente
+        '400':
+          description: Falta la descripción obligatoria
+        '404':
+          description: El usuario especificado no existe
+
+  /posts/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Obtener post por ID
+      tags:
+        - Posts
+      responses:
+        '200':
+          description: Post encontrado
+        '400':
+          description: ID inválido
+        '404':
+          description: Post no encontrado
+    put:
+      summary: Actualizar post por ID
+      tags:
+        - Posts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+      responses:
+        '200':
+          description: Post actualizado exitosamente
+        '400':
+          description: Body o ID inválidos
+        '404':
+          description: Post no encontrado
+    delete:
+      summary: Eliminar post por ID (Elimina en cascada sus imágenes y comentarios)
+      tags:
+        - Posts
+      responses:
+        '200':
+          description: Post eliminado exitosamente
+        '400':
+          description: ID inválido
+        '404':
+          description: Post no encontrado
+
+  /posts/{id}/tags:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      summary: Asociar etiquetas a un post (Relación N:M)
+      tags:
+        - Posts / Relación Tags
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - tagIds
+              properties:
+                tagIds:
+                  type: array
+                  items:
+                    type: string
+                  example: ["6af24cd392d394b425285613", "6af24ce192d394b425285614"]
+      responses:
+        '200':
+          description: Etiquetas asociadas correctamente
+        '404':
+          description: El post o alguno de los tagIds no existen
+
+  /posts/{id}/tags/{tagId}:
+    delete:
+      summary: Desasociar una etiqueta de un post
+      tags:
+        - Posts / Relación Tags
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: tagId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Etiqueta desasociada correctamente
+        '400':
+          description: TagId no válido
+        '404':
+          description: Relación o etiqueta no encontrada
+
+  # ===========================================================================
+  # COMMENTS
+  # ===========================================================================
+  /comments:
+    get:
+      summary: Obtener todos los comentarios
+      tags:
+        - Comments
+      responses:
+        '200':
+          description: Lista de comentarios
+    post:
+      summary: Crear un nuevo comentario
+      tags:
+        - Comments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentInput'
+      responses:
+        '201':
+          description: Comentario creado
+        '400':
+          description: Falta el texto del comentario
+        '404':
+          description: Usuario o Post no existente
+
+  /comments/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Obtener comentario por ID
+      tags:
+        - Comments
+      responses:
+        '200':
+          description: Comentario encontrado
+        '400':
+          description: ID inválido
+        '404':
+          description: Comentario no encontrado
+    put:
+      summary: Actualizar comentario por ID
+      tags:
+        - Comments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentInput'
+      responses:
+        '200':
+          description: Comentario actualizado
+        '400':
+          description: Body incompleto o ID inválido
+        '404':
+          description: Comentario no encontrado
+    delete:
+      summary: Eliminar comentario por ID
+      tags:
+        - Comments
+      responses:
+        '200':
+          description: Comentario eliminado
+        '400':
+          description: ID inválido
+        '404':
+          description: Comentario no encontrado
+
+  # ===========================================================================
+  # POST IMAGES
+  # ===========================================================================
+  /post-images:
+    get:
+      summary: Obtener todas las imágenes de posts
+      tags:
+        - PostImages
+      responses:
+        '200':
+          description: Lista de imágenes
+    post:
+      summary: Crear una nueva imagen vinculada a un post
+      tags:
+        - PostImages
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostImageInput'
+      responses:
+        '201':
+          description: Imagen agregada correctamente
+        '400':
+          description: Falta la URL obligatoria
+        '404':
+          description: El post especificado no existe
+
+  /post-images/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Obtener imagen por ID
+      tags:
+        - PostImages
+      responses:
+        '200':
+          description: Imagen encontrada
+        '400':
+          description: ID inválido
+        '404':
+          description: Imagen no encontrada
+    delete:
+      summary: Eliminar imagen por ID
+      tags:
+        - PostImages
+      responses:
+        '200':
+          description: Imagen eliminada
+        '400':
+          description: ID inválido
+        '404':
+          description: Imagen no encontrada
+
+# =============================================================================
+# SCHEMAS DE COMPONENTES
+# =============================================================================
+components:
+  schemas:
+    UserInput:
+      type: object
+      required:
+        - name
+        - nickName
+        - password
+      properties:
+        name:
+          type: string
+          example: Laura Garcia
+        nickName:
+          type: string
+          example: LauGar
+        password:
+          type: string
+          example: pass9874
+
+    TagInput:
+      type: object
+      required:
+        - nameTag
+      properties:
+        nameTag:
+          type: string
+          example: NodeJS
+
+    PostInput:
+      type: object
+      required:
+        - description
+        - user
+      properties:
+        description:
+          type: string
+          example: Este es el primer posteo de prueba
+        user:
+          type: string
+          example: 6af246e62f871f736e890bb2
+
+    CommentInput:
+      type: object
+      required:
+        - text
+        - user
+        - post
+      properties:
+        text:
+          type: string
+          example: Excelente publicación, muy informativa.
+        user:
+          type: string
+          example: 6af246e62f871f736e890bb2
+        post:
+          type: string
+          example: 6af252042695fe37dfa9f39d
+        dateComment:
+          type: string
+          format: date-time
+          example: "2026-01-01T00:00:00.000Z"
+
+    PostImageInput:
+      type: object
+      required:
+        - url
+        - post
+      properties:
+        url:
+          type: string
+          example: https://ejemplo.com/banner-post-1.jpg
+        post:
+          type: string
+          example: 6af252042695fe37dfa9f39d

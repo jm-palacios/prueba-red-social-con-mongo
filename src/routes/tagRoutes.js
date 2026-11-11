@@ -7,9 +7,9 @@ const {
   updateTag,
   deleteTag
 } = require('../controllers/tagControllers');
-const validateId = require('../middlerwares/validateId');
-const validateTag = require('../middlerwares/validateTag');
-const { checkTagExists } = require('../middlerwares/checkExists')
+const validateId = require('../middlewares/validateId');
+const validateTag = require('../middlewares/validateTag');
+const { checkTagExists } = require('../middlewares/checkExists')
 
 router.get('/', getTags)
 router.get('/:id',

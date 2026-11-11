@@ -11,15 +11,15 @@ const {
     followUser,
     unfollowUser
 } = require("../controllers/userControllers");
-const validateUser = require('../middlerwares/validateUser')
-const validateId = require('../middlerwares/validateId')
-const validateFollow = require('../middlerwares/validateFollow')
+const validateUser = require('../middlewares/validateUser')
+const validateId = require('../middlewares/validateId')
+const validateFollow = require('../middlewares/validateFollow')
 const {
     checkUserExists,
     checkDuplicateNickname,
     checkFollowUsersExists,
     checkFollowRelationExists
-} = require('../middlerwares/checkExists')
+} = require('../middlewares/checkExists')
 
 
 router.get("/", getUsers);

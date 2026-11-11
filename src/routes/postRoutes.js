@@ -9,20 +9,23 @@ const {
   addTagsToPost,
   removeTagFromPost
 } = require('../controllers/postControllers');
-const validatePost = require('../middlerwares/validatePost');
-const validateId = require('../middlerwares/validateId');
-const validateAddTags = require('../middlerwares/validateAddTags')
+const validatePost = require('../middlewares/validatePost');
+const validateId = require('../middlewares/validateId');
+const validateAddTags = require('../middlewares/validateAddTags')
+const { checkCache, saveCache, deleteCache } = require('../middlewares/checkRedis');
 const {
   checkPostExists,
   checkTagsExist,
   checkUserExists,
-  checkPostTagRelationExists } = require('../middlerwares/checkExists')
+  checkPostTagRelationExists } = require('../middlewares/checkExists')
 
 
 router.get('/', getPosts);
 router.get('/:id',
   validateId,
+  checkCache,
   checkPostExists,
+  saveCache,
   getPost
 );
 
@@ -36,12 +39,14 @@ router.put('/:id',
   validateId,
   validatePost,
   checkPostExists,
+  deleteCache,
   updatePost
 );
 
 router.delete('/:id',
   validateId,
-  checkPostExists,  
+  checkPostExists,
+  deleteCache,
   deletePost
 );
 
@@ -52,6 +57,7 @@ router.post('/:id/tags',
   validateAddTags,
   checkPostExists,
   checkTagsExist,
+  deleteCache,
   addTagsToPost
 );
 
@@ -59,6 +65,7 @@ router.delete('/:id/tags/:tagId',
   validateId,
   checkPostExists,
   checkPostTagRelationExists,
+  deleteCache,
   removeTagFromPost
 );
 
