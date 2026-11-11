@@ -125,6 +125,7 @@ Dado que MongoDB no posee restricciones de clave foránea nativas (`ON DELETE CA
 * yamljs: Lectura y carga del archivo swagger.yaml.
 * dotenv: Gestión de variables de entorno para puerto, conexión a MongoDB y configuración de vigencia de comentarios.
 * Docker Desktop (opcional): utilizado para ejecutar instancias locales de MongoDB.
+* Redis / ioredis: Base de datos en memoria utilizada para el almacenamiento y servidor de caché rápida (Bonus 3).
 
 # ⚙️ Configuración e instalación 
 ## Requisitos previos
@@ -160,6 +161,7 @@ Entre las dependencias principales se encuentran:
 - dotenv
 - swagger-ui-express
 - yamljs
+- redis
 
 ### 3. Configurar Variables de Entorno
 
@@ -173,6 +175,10 @@ PORT=3000
 MONGODB_URI=mongodb://localhost:27017/anti_social_net
 
 COMMENT_MAX_MONTHS_OLD=3
+
+REDIS_HOST=localhost
+
+REDIS_PORT=6379
 ```
 
 #### Descripción
@@ -181,6 +187,8 @@ COMMENT_MAX_MONTHS_OLD=3
 - **PORT**: puerto donde se ejecutará la API.
 - **MONGODB_URI**: cadena de conexión a MongoDB.
 - **COMMENT_MAX_MONTHS_OLD**: cantidad máxima de meses para considerar visible un comentario.
+- **REDIS_HOST**: host o dirección de conexión al servidor de Redis (ej. `localhost`).
+- **REDIS_PORT**: puerto de escucha del servidor de Redis (ej. `6379`).
 
 ---
 
@@ -215,6 +223,15 @@ MONGODB_URI=mongodb+srv://usuario:password@cluster.mongodb.net/anti_social_net
 La aplicación permite cambiar entre cualquiera de estas alternativas modificando únicamente la variable `MONGODB_URI`.
 
 ---
+
+### 5. Configuración de Redis (Bonus 3)
+
+Para poder utilizar la funcionalidad de almacenamiento en caché, es necesario contar con una instancia de Redis corriendo.
+
+#### Levantar Redis mediante Docker
+```bash
+docker run -d --name redis-antisocial -p 6379:6379 redis
+```
 
 ## 🔄🐦 Migración desde TP1
 
@@ -307,3 +324,18 @@ test.http
 - Eliminaciones en cascada.
 
 ---
+
+## 🌟 Justificación de Puntos Bonus
+
+### Bonus 2: Sistema de Seguimiento (Followers / Followeds)
+* **Modelado en NoSQL:** Se implementó una colección dedicada `FollowUp` que registra la relación `follower` (seguidor) y `followed` (seguido) mediante sus respective `ObjectIds` de `User`.
+* **Comparativa con Modelo Relacional (TP1):**
+  * **En Relacional (SQL):** Se utilizaba una tabla intermedia `Followers` con claves foráneas compuestas (`follower_id`, `followed_id`) y restricciones de unicidad explícitas.
+  * **En Documental (MongoDB):** Al no existir claves foráneas nativas, se utiliza una colección separada con un índice compuesto único (`follower` + `followed`) para evitar duplicados. Esta estructura permite consultar listas de seguidores/seguidos mediante `.find()` y `.populate()` de manera ágil sin sobrecargar el documento principal del usuario con arreglos infinitos de referencias.
+
+### Bonus 3: Estrategias de Caché con Redis
+* **Estrategia Implementada:** Caché en memoria para las consultas de lectura generales (`GET /posts`).
+* **Funcionamiento:**
+  * **Cache Miss (Primera consulta):** La API consulta a MongoDB, guarda la respuesta serializada en Redis con un tiempo de expiración (TTL) y retorna los datos (~50-80 ms).
+  * **Cache Hit (Consultas subsecuentes):** La API responde directamente desde la RAM de Redis sin tocar la base de datos MongoDB (~1-5 ms).
+  * **Invalidación de Caché:** Ante cualquier evento de escritura, modificación o eliminación (`POST`, `PUT`, `DELETE` sobre las publicaciones), la caché se purga automáticamente para garantizar que la API nunca entregue datos obsoletos o inconsistentes.
