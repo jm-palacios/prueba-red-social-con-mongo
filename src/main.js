@@ -12,6 +12,9 @@ const routerPostImage = require('./routes/postImageRoutes')
 const routerTag = require('./routes/tagRoutes')
 const routerComment = require('./routes/commentRoutes')
 
+const redisClient = require("./redis/redis")
+const cacheMiddleware = require("./middlewares/checkRedis")
+
 app.use(express.json())
 
 app.use('/users', routerUser)
@@ -25,6 +28,8 @@ const startServer = async ()=>{
   try {
     await mongoose.connect(MONGODB_URI);
     console.log("Conexión establecida con MongoDB");
+
+    await redisClient.connect();
 
     app.listen(PORT, async () =>{
       console.log(`API corriendo en http://localhost:${PORT}`);

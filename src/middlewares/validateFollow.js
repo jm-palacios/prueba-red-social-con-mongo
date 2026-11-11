@@ -1,4 +1,4 @@
-const followIdsSchema = require('../schemas/followIdsShema');  
+const followIdsSchema = require('../schemas/followIdsSchema');  
 
 const validateFollowIds = (req, res, next) => {
   const { error } = followIdsSchema.validate(req.params);

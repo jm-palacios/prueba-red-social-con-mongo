@@ -15,7 +15,7 @@ const getPostImages = async (req, res) => {
 };
 
 // 2. Obtener una imagen por ID (GET /:id)
-const getPostImagen = async (req, res) => {
+const getPostImage = async (req, res) => {
     try {
         // req.comment viene cargado desde checkPostImageExists
         await req.postImage.populate({path: 'post', select:'description -_id'})
@@ -82,7 +82,7 @@ const deletePostImage = async (req, res) => {
 
 module.exports = {
     getPostImages,
-    getPostImagen,
+    getPostImage,
     createPostImage,
     updatePostImage,
     deletePostImage
