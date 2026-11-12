@@ -19,6 +19,9 @@ const swaggerDocument = YAML.load(path.join(__dirname, '../swagger.yaml'))
 
 const redisClient = require("./redis/redis")
 
+// --- Cargar pantalla de inicio ---
+app.use(express.static(path.join(__dirname, '../assets')));
+
 app.use(express.json())
 
 app.use('/users', routerUser)
