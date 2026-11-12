@@ -43,7 +43,7 @@ const startServer = async ()=>{
       console.log(`API corriendo en http://localhost:${PORT}`);
     })
   } catch (error) {
-    console.error("Error al conectarse con MongoDB", error.message);
+    console.error("Error al inicializar el servidor:", error.message);
     process.exit(1) //Finaliza el proceso si la BD falla
   }
 }
